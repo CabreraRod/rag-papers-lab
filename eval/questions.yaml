@@ -130,7 +130,7 @@
   evidence:
   - paper_id: '2407.13193'
     quote: there is no golden rule for determining the chunking size, and it depends on the specific RAG scenarios
-  reviewed: false
+  reviewed: true
 - id: q12
   kind: exact
   split: dev
@@ -143,7 +143,7 @@
     alternatives:
     - paper_id: '2212.03533'
       quote: Such an asymmetric design turns out to be important for some retrieval tasks where there exist paraphrases of the query in the target corpus
-  reviewed: false
+  reviewed: true
 - id: q13
   kind: concept
   split: dev
@@ -153,7 +153,7 @@
   evidence:
   - paper_id: '2603.01710'
     quote: many errors attributed to hallucinations in legal RAG systems are in fact triggered by retrieval failures
-  reviewed: false
+  reviewed: true
 - id: q14
   kind: concept
   split: dev
@@ -163,7 +163,7 @@
   evidence:
   - paper_id: '2510.13329'
     quote: introduces challenges when a correct retrieval would require inference across passages, such as resolving coreference, disambiguating entities
-  reviewed: false
+  reviewed: true
 - id: q15
   kind: exact
   split: dev
@@ -173,7 +173,7 @@
   evidence:
   - paper_id: '2607.18155'
     quote: CC measures the fraction of corpus chunks that are retrieved at least once across a test suite
-  reviewed: false
+  reviewed: true
 - id: q16
   kind: exact
   split: dev
@@ -186,7 +186,7 @@
     alternatives:
     - paper_id: '2501.12789'
       quote: The configuration stage allows for the definition of detailed categorizations and associated categories for both questions and end-users
-  reviewed: false
+  reviewed: true
 - id: q17
   kind: concept
   split: dev
@@ -199,7 +199,7 @@
     alternatives:
     - paper_id: '2605.07158'
       quote: In absolute terms, 8 of every 10 retrieved papers are off-agenda
-  reviewed: false
+  reviewed: true
 - id: q18
   kind: exact
   split: dev
@@ -212,7 +212,7 @@
     alternatives:
     - paper_id: '2403.20327'
       quote: generating synthetic data for training multi-task text embedding models, leveraging the power of LLMs through a two-step distillation process
-  reviewed: false
+  reviewed: true
 - id: q19
   kind: comparison
   split: dev
@@ -224,7 +224,7 @@
     quote: each component model is learned sequentially and specialized by focusing only on retrieval mistakes made by the current ensemble
   - paper_id: '2204.13679'
     quote: controls the difficulty level of training data produced by the re-ranking (teacher) model
-  reviewed: false
+  reviewed: true
 - id: q20
   kind: comparison
   split: dev
@@ -239,4 +239,4 @@
     alternatives:
     - paper_id: '2608.03860'
       quote: BM25+BGE-M3 fusion is more robust than either component alone in our setting
-  reviewed: false
+  reviewed: true
