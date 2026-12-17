@@ -5,7 +5,10 @@ description = "Question answering over RAG papers, built from its parts and meas
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "beautifulsoup4>=4.15.0",
+    "numpy>=2.5.5",
     "pyyaml>=6.0.5",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.16.0",
 ]
 
 [project.scripts]
@@ -19,3 +22,14 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+markers = ["integration: needs the real models or the local database"]
