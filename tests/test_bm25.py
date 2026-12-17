@@ -39,3 +39,13 @@ def test_query_without_matches_returns_empty_list():
 
 def test_empty_index_returns_empty_list():
     assert BM25([]).search("cat", 5) == []
+
+
+def test_spanish_function_words_do_not_match_citations():
+    index = BM25(chunks("Cai et al., 2021; de Jong et al., 2022", "cross-encoder latency"))
+    found = index.search("¿Cuál es el costo de pasar al cross-encoder?", 5)
+    assert [h.chunk_id for h in found] == ["p:0001"]
+
+
+def test_question_made_only_of_function_words_finds_nothing():
+    assert BM25(chunks("what is the cat", "dog")).search("what is the", 5) == []
