@@ -26,24 +26,31 @@ def matches(chunk_text: str, quote: str) -> bool:
     return any(f" {' '.join(words[i : i + needed])} " in haystack for i in starts)
 
 
-def covered(ranked_texts: list[str], quotes: list[str]) -> list[set[int]]:
-    """For each rank, the evidence found there for the first time."""
+def covered(ranked_texts: list[str], evidence: list[list[str]]) -> list[set[int]]:
+    """For each rank, the evidence found there for the first time.
+
+    Each piece of evidence is a list of quotes; any of them is enough.
+    """
     seen: set[int] = set()
     result = []
     for text in ranked_texts:
-        new = {i for i, quote in enumerate(quotes) if i not in seen and matches(text, quote)}
+        new = {i for i, quotes in enumerate(evidence) if i not in seen and _any(text, quotes)}
         seen |= new
         result.append(new)
     return result
+
+
+def _any(text: str, quotes: list[str]) -> bool:
+    return any(matches(text, quote) for quote in quotes)
 
 
 def recall_at(cov: list[set[int]], n: int, k: int) -> float:
     return sum(len(new) for new in cov[:k]) / n
 
 
-def mrr_at(ranked_texts: list[str], quotes: list[str], k: int) -> float:
+def mrr_at(ranked_texts: list[str], evidence: list[list[str]], k: int) -> float:
     for rank, text in enumerate(ranked_texts[:k], start=1):
-        if any(matches(text, quote) for quote in quotes):
+        if any(_any(text, quotes) for quotes in evidence):
             return 1 / rank
     return 0.0
 

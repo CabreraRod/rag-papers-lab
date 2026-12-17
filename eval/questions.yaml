@@ -1,0 +1,123 @@
+# Evaluation questions. Drafted by reading the papers, never from search results.
+# `reviewed` turns true only after the project author checks the question against the paper.
+- id: q01
+  kind: concept
+  split: dev
+  text:
+    es: ¿Por qué evaluar un RAG con benchmarks conocidos puede dar resultados engañosos?
+    en: Why can testing a RAG system on well-known benchmarks be misleading?
+  evidence:
+    - paper_id: "2605.08838"
+      quote: many benchmark datasets, designed to test RAG performance, comprise many questions that can already be answered from an LLM's parametric memory
+  reviewed: false
+- id: q02
+  kind: concept
+  split: dev
+  text:
+    es: ¿Vale la pena pagar el costo de un método de chunking complejo en lugar de uno sencillo?
+    en: Is a sophisticated chunking method worth its extra cost compared with a basic one?
+  evidence:
+    - paper_id: "2608.16586"
+      quote: computationally expensive methods rarely provide consistent gains over simpler chunking
+      alternatives:
+        - paper_id: "2608.16586"
+          quote: computationally expensive methods rarely provide consistent gains over simpler baselines
+        - paper_id: "2608.16586"
+          quote: Simple methods are strong defaults, while more expensive strategies should be justified by measured gains
+  reviewed: false
+- id: q03
+  kind: concept
+  split: dev
+  text:
+    es: ¿Por qué un re-ranker entrenado con búsquedas web puede empeorar los resultados en textos científicos?
+    en: Why might a re-ranker trained on web searches make results worse for scientific texts?
+  evidence:
+    - paper_id: "2608.03860"
+      quote: cross-encoder reranker reduces precision on the scientific corpus, suggesting that domain mismatch can outweigh the benefits of stronger query-passage interaction
+      alternatives:
+        - paper_id: "2608.03860"
+          quote: standard RAG components should be tested carefully in scientific QA rather than assumed to transfer from web search settings
+  reviewed: false
+- id: q04
+  kind: concept
+  split: dev
+  text:
+    es: ¿Qué aspectos de calidad mide Ragas cuando no hay respuestas de referencia?
+    en: Which quality aspects does Ragas measure when no reference answers are available?
+  evidence:
+    - paper_id: "2309.15217"
+      quote: We therefore focus on metrics that are fully self-contained and reference-free. We focus in particular three quality aspects
+  reviewed: false
+- id: q05
+  kind: exact
+  split: dev
+  text:
+    es: ¿Cómo decide eRAG si un documento recuperado es relevante?
+    en: How does eRAG decide whether a retrieved document is relevant?
+  evidence:
+    - paper_id: "2404.13781"
+      quote: the downstream performance for each document serves as its relevance label
+      alternatives:
+        - paper_id: "2404.13781"
+          quote: eRAG leverages the per-document performance of the LLM on the downstream task to generate relevance labels
+  reviewed: false
+- id: q06
+  kind: exact
+  split: dev
+  text:
+    es: ¿Para qué sirve la constante k=60 en Reciprocal Rank Fusion?
+    en: What is the purpose of the constant k=60 in Reciprocal Rank Fusion?
+  evidence:
+    - paper_id: "2609.01617"
+      quote: The smoothing constant k=60 prevents very high-ranked items from dominating the fused score entirely
+  reviewed: false
+- id: q07
+  kind: concept
+  split: dev
+  text:
+    es: ¿En qué consiste la técnica de chunking small-to-big?
+    en: How does the small-to-big chunking technique work?
+  evidence:
+    - paper_id: "2407.01219"
+      quote: Small-sized blocks are used to match queries, and larger blocks that include the small ones along with contextual information are returned
+  reviewed: false
+- id: q08
+  kind: exact
+  split: dev
+  text:
+    es: ¿Qué información guarda un InferenceInvocation en RankLLM?
+    en: What information does an InferenceInvocation hold in RankLLM?
+  evidence:
+    - paper_id: "2505.19284"
+      quote: InferenceInvocation objects, which store details of individual model inferences
+  reviewed: false
+- id: q09
+  kind: comparison
+  split: dev
+  text:
+    es: ¿Qué desventajas tienen los idiomas con pocos recursos, tanto al buscar documentos como al elegir qué fuentes citar?
+    en: How are low-resource languages at a disadvantage, both when retrieving documents and when choosing which sources to cite?
+  evidence:
+    - paper_id: "2605.24556"
+      quote: The strongest zero-shot multilingual retriever underperforms the strongest monolingual Amharic first-stage retriever
+      alternatives:
+        - paper_id: "2605.24556"
+          quote: zero-shot multilingual retrievers remain substantially below monolingual Amharic retrievers
+    - paper_id: "2509.13930"
+      quote: models preferentially cite English sources when queries are in English, with this bias amplified for lower-resource languages
+      alternatives:
+        - paper_id: "2509.13930"
+          quote: models preferentially cite English documents when queries are in English, with this bias stronger for lower-resource languages
+  reviewed: false
+- id: q10
+  kind: comparison
+  split: dev
+  text:
+    es: ¿Qué diferencia hay entre cortar un texto por cantidad de tokens y cortarlo por oraciones?
+    en: What is the difference between splitting text by token count and splitting it by sentences?
+  evidence:
+    - paper_id: "2407.01219"
+      quote: Token-level Chunking is straightforward but may split sentences, affecting retrieval quality
+    - paper_id: "2407.01219"
+      quote: Sentence-level Chunking balances preserving text semantics with simplicity and efficiency
+  reviewed: false

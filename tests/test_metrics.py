@@ -25,28 +25,28 @@ def test_empty_quote_never_matches():
 
 
 def test_recall_counts_evidence_not_chunks():
-    cov = covered([E1, f"again {E1}", "nothing"], [E1, E2])
+    cov = covered([E1, f"again {E1}", "nothing"], [[E1], [E2]])
     assert cov == [{0}, set(), set()]
     assert recall_at(cov, n=2, k=3) == 0.5
 
 
 def test_recall_only_looks_at_the_first_k():
-    assert recall_at(covered(["nothing", E1], [E1]), n=1, k=1) == 0.0
+    assert recall_at(covered(["nothing", E1], [[E1]]), n=1, k=1) == 0.0
 
 
 def test_mrr_uses_first_correct_rank():
-    assert mrr_at(["nothing", E1], [E1], k=10) == 0.5
-    assert mrr_at(["nothing"], [E1], k=10) == 0.0
-    assert mrr_at(["nothing", E1], [E1], k=1) == 0.0
+    assert mrr_at(["nothing", E1], [[E1]], k=10) == 0.5
+    assert mrr_at(["nothing"], [[E1]], k=10) == 0.0
+    assert mrr_at(["nothing", E1], [[E1]], k=1) == 0.0
 
 
 def test_ndcg_hand_computed():
-    assert ndcg_at(covered(["nothing", E1], [E1]), n=1, k=10) == pytest.approx(0.6309, abs=1e-4)
+    assert ndcg_at(covered(["nothing", E1], [[E1]]), n=1, k=10) == pytest.approx(0.6309, abs=1e-4)
 
 
 def test_ndcg_is_one_for_ideal_order_and_never_more():
-    assert ndcg_at(covered([E1, E2], [E1, E2]), n=2, k=10) == pytest.approx(1.0)
-    assert ndcg_at(covered([f"{E1} {E2}"], [E1, E2]), n=2, k=10) == 1.0
+    assert ndcg_at(covered([E1, E2], [[E1], [E2]]), n=2, k=10) == pytest.approx(1.0)
+    assert ndcg_at(covered([f"{E1} {E2}"], [[E1], [E2]]), n=2, k=10) == 1.0
 
 
 def test_bootstrap_is_reproducible_and_contains_mean():
@@ -57,3 +57,11 @@ def test_bootstrap_is_reproducible_and_contains_mean():
 
 def test_bootstrap_of_constant_values_has_no_width():
     assert bootstrap_ci([0.5, 0.5, 0.5]) == (0.5, 0.5)
+
+
+def test_an_alternative_quote_counts_as_the_same_evidence():
+    same = "embeddings represent what text means"
+    cov = covered([same, E1], [[E1, same]])
+    assert cov == [{0}, set()]
+    assert recall_at(cov, n=1, k=1) == 1.0
+    assert mrr_at([same], [[E1, same]], k=10) == 1.0

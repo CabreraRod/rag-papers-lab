@@ -1,6 +1,6 @@
 """Types shared by every stage of the pipeline."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 Kind = Literal["concept", "exact", "comparison", "unanswerable"]
@@ -39,8 +39,15 @@ class Hit:
 
 @dataclass(frozen=True)
 class Evidence:
+    """One fact the answer needs. Papers repeat themselves, so other quotes may state it too."""
+
     paper_id: str
     quote: str
+    alternatives: list["Evidence"] = field(default_factory=list)
+
+    @property
+    def quotes(self) -> list[str]:
+        return [self.quote, *(other.quote for other in self.alternatives)]
 
 
 @dataclass(frozen=True)

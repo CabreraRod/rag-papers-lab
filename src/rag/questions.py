@@ -18,7 +18,7 @@ def load_questions(path: Path, paper_text: dict[str, str]) -> list[Question]:
     questions: list[Question] = []
     seen: set[str] = set()
     for entry in entries:
-        evidence = [Evidence(**item) for item in entry["evidence"]]
+        evidence = [_evidence(item) for item in entry["evidence"]]
         question = Question(**{**entry, "evidence": evidence})
         problem = "duplicate id" if question.id in seen else _problem(question, searchable)
         if problem:
@@ -26,6 +26,11 @@ def load_questions(path: Path, paper_text: dict[str, str]) -> list[Question]:
         seen.add(question.id)
         questions.append(question)
     return questions
+
+
+def _evidence(item: dict) -> Evidence:
+    alternatives = [Evidence(**other) for other in item.get("alternatives", [])]
+    return Evidence(item["paper_id"], item["quote"], alternatives)
 
 
 def _problem(question: Question, searchable: dict[str, str]) -> str | None:
@@ -40,7 +45,8 @@ def _problem(question: Question, searchable: dict[str, str]) -> str | None:
             return f"missing text in {language}"
     if (question.kind == "unanswerable") == bool(question.evidence):
         return "only answerable questions have evidence, and they need at least one"
-    for item in question.evidence:
+    quoted = [item for main in question.evidence for item in (main, *main.alternatives)]
+    for item in quoted:
         words = normalize(item.quote)
         if len(words) < MIN_QUOTE_WORDS:
             return f"quote needs at least {MIN_QUOTE_WORDS} words: {item.quote!r}"

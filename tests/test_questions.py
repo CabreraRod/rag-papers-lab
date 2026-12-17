@@ -60,3 +60,20 @@ def test_accepts_unanswerable_without_evidence(tmp_path):
 def test_rejects_duplicate_ids(tmp_path):
     with pytest.raises(ValueError, match="q01.*duplicate"):
         load(tmp_path, question(), question())
+
+
+ALTERNATIVE = "dense vectors with keyword matching scores, we find"
+
+
+def test_loads_alternative_quotes_for_the_same_evidence(tmp_path):
+    evidence = [{"paper_id": "2401.00001", "quote": QUOTE}]
+    evidence[0]["alternatives"] = [{"paper_id": "2401.00001", "quote": ALTERNATIVE}]
+    [loaded] = load(tmp_path, question(evidence=evidence))
+    assert loaded.evidence[0].quotes == [QUOTE, ALTERNATIVE]
+
+
+def test_checks_alternative_quotes_too(tmp_path):
+    evidence = [{"paper_id": "2401.00001", "quote": QUOTE}]
+    evidence[0]["alternatives"] = [{"paper_id": "2401.00001", "quote": "eight words that nobody wrote in any paper"}]
+    with pytest.raises(ValueError, match="q01.*not found"):
+        load(tmp_path, question(evidence=evidence))
