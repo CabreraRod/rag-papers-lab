@@ -2,11 +2,19 @@
 
 import argparse
 import sys
+import time
 from collections import Counter
 from pathlib import Path
+from typing import get_args
 
 from rag import corpus, ingest
+from rag.bm25 import BM25
+from rag.chunking import chunk_sections
+from rag.embeddings import Embedder
 from rag.questions import load_questions
+from rag.rerank import Reranker
+from rag.retrieval import Retriever, Variant
+from rag.store import Store
 
 PAPERS = Path("corpus/papers.yaml")
 HTML_CACHE = Path("data/html")
@@ -36,6 +44,17 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--cache", type=Path, default=HTML_CACHE)
     check.add_argument("--questions", type=Path, default=QUESTIONS)
     check.set_defaults(run=_check_questions)
+
+    index = commands.add_parser("index", help="chunk, embed and store the corpus")
+    index.add_argument("--papers", type=Path, default=PAPERS)
+    index.add_argument("--cache", type=Path, default=HTML_CACHE)
+    index.set_defaults(run=_index)
+
+    search = commands.add_parser("search", help="show the chunks found for a question")
+    search.add_argument("question")
+    search.add_argument("--variant", choices=get_args(Variant), default="hybrid")
+    search.add_argument("--top", type=int, default=5)
+    search.set_defaults(run=_search)
 
     args = parser.parse_args(argv)
     try:
@@ -80,6 +99,39 @@ def _check_questions(args: argparse.Namespace) -> None:
     pending = sum(not question.reviewed for question in questions)
     counts = ", ".join(f"{split} {splits[split]}" for split in ("dev", "test", "unanswerable"))
     print(f"{counts}, pending review {pending}")
+
+
+def _index(args: argparse.Namespace) -> None:
+    start = time.perf_counter()
+    embedder = Embedder()
+    papers = corpus.load_papers(args.papers)
+    chunks = [
+        chunk
+        for paper in papers
+        for chunk in chunk_sections(
+            paper.arxiv_id, ingest.load_sections(paper, args.cache), embedder.count_tokens
+        )
+    ]
+    with Store() as store:  # fail early if the database is off, before the slow step
+        vectors = embedder.embed_passages([chunk.text for chunk in chunks])
+        store.replace_all(chunks, vectors)
+    seconds = time.perf_counter() - start
+    print(f"indexed {len(chunks)} chunks from {len(papers)} papers in {seconds:.0f} s")
+
+
+def _search(args: argparse.Namespace) -> None:
+    with Store() as store:
+        chunks = store.all_chunks()
+        if not chunks:
+            raise RuntimeError("the index is empty. Run: rag index")
+        reranker = Reranker() if args.variant == "hybrid_rerank" else None
+        retriever = Retriever(Embedder(), store, BM25(chunks), chunks, reranker)
+        result = retriever.search(args.question, args.variant)
+    by_id = {chunk.id: chunk for chunk in chunks}
+    for rank, hit in enumerate(result.hits[: args.top], start=1):
+        chunk = by_id[hit.chunk_id]
+        print(f"{rank}. {chunk.id}  {chunk.section}\n   {' '.join(chunk.text.split())[:220]}\n")
+    print("  ".join(f"{stage} {ms:.0f} ms" for stage, ms in result.timings_ms.items()))
 
 
 if __name__ == "__main__":

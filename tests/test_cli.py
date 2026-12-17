@@ -1,7 +1,8 @@
 import yaml
 
-from rag import ingest
+from rag import cli, ingest
 from rag.cli import main
+from rag.models import Hit
 from tests_support import ARTICLE, paper_entry
 
 
@@ -31,3 +32,57 @@ def test_check_questions_counts_groups_and_pending_reviews(tmp_path, monkeypatch
     args = ["--papers", str(papers), "--cache", str(tmp_path), "--questions", str(questions)]
     assert main(["check-questions", *args]) == 0
     assert "dev 0, test 0, unanswerable 1, pending review 1" in capsys.readouterr().out
+
+
+class FakeEmbedder:
+    def count_tokens(self, text):
+        return len(text.split())
+
+    def embed_query(self, text):
+        return [1.0, 0.0]
+
+    def embed_passages(self, texts):
+        return [[1.0, 0.0] for _ in texts]
+
+
+class MemoryStore:
+    chunks = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exception):
+        pass
+
+    def replace_all(self, chunks, vectors):
+        assert len(chunks) == len(vectors)
+        MemoryStore.chunks = chunks
+
+    def all_chunks(self):
+        return MemoryStore.chunks
+
+    def search(self, vector, k):
+        return [Hit(c.id, 1.0) for c in MemoryStore.chunks][:k]
+
+
+def test_index_then_search_shows_paper_section_and_text(tmp_path, monkeypatch, capsys):
+    papers = tmp_path / "papers.yaml"
+    papers.write_text(yaml.safe_dump([paper_entry("2401.00001")]))
+    monkeypatch.setattr(ingest, "_get", lambda url: ARTICLE)
+    monkeypatch.setattr(cli, "Embedder", FakeEmbedder)
+    monkeypatch.setattr(cli, "Store", MemoryStore)
+
+    assert main(["index", "--papers", str(papers), "--cache", str(tmp_path)]) == 0
+    assert "1 chunks from 1 papers" in capsys.readouterr().out
+
+    assert main(["search", "passages", "--variant", "hybrid"]) == 0
+    out = capsys.readouterr().out
+    assert "2401.00001" in out and "1 Intro" in out and "Retrieval → finds passages" in out
+
+
+def test_search_before_indexing_says_what_to_run(monkeypatch, capsys):
+    monkeypatch.setattr(cli, "Embedder", FakeEmbedder)
+    monkeypatch.setattr(cli, "Store", MemoryStore)
+    monkeypatch.setattr(MemoryStore, "chunks", [])
+    assert main(["search", "passages"]) == 1
+    assert "rag index" in capsys.readouterr().err
