@@ -403,3 +403,312 @@
   - paper_id: '2608.01468'
     quote: conditional weak-question recovery strategy that applies semantic expansion, relationship-aware augmentation, and selective result merging
   reviewed: true
+- id: q31
+  kind: concept
+  split: test
+  text:
+    es: ¿Por qué conviene usar embeddings compactos cuando la búsqueda es aproximada?
+    en: Why are compact embeddings a good idea when search is approximate?
+  evidence:
+  - paper_id: '2112.07771'
+    quote: High-dimensional embeddings suffer under IVF due the the curse of dimensionality, thus compact embeddings are important
+  reviewed: false
+- id: q32
+  kind: concept
+  split: test
+  text:
+    es: ¿Sirve DrBoost para buscar en temas distintos a los de su entrenamiento?
+    en: Is DrBoost useful for searching topics other than those it was trained on?
+  evidence:
+  - paper_id: '2112.07771'
+    quote: boosting is not especially useful for cross-domain transfer, and should be combined with other methods
+  reviewed: false
+- id: q33
+  kind: exact
+  split: test
+  text:
+    es: ¿Cómo decide E5 qué pares de textos conservar al limpiar sus datos de entrenamiento?
+    en: How does E5 decide which text pairs to keep when cleaning its training data?
+  evidence:
+  - paper_id: '2212.03533'
+    quote: A text pair is kept only if it falls in the top-k ranked lists
+    alternatives:
+    - paper_id: '2212.03533'
+      quote: a model is first trained on the 1.3B noisy text pairs, and then used to rank each pair against a pool of 1 million random passages
+  reviewed: false
+- id: q34
+  kind: exact
+  split: test
+  text:
+    es: ¿Cuánto coincidieron entre sí las personas que anotaron WikiEval?
+    en: How often did the people who annotated WikiEval agree with each other?
+  evidence:
+  - paper_id: '2309.15217'
+    quote: For faithfulness and context relevance, the two annotators agreed in around 95% of cases
+  reviewed: false
+- id: q35
+  kind: concept
+  split: test
+  text:
+    es: ¿Cuál es la principal dificultad al crear el índice de una base vectorial?
+    en: What is the main difficulty when building the index of a vector database?
+  evidence:
+  - paper_id: '2407.13193'
+    quote: The key challenge of indexing is making a good trade-off between search quality and search efficiency
+  reviewed: false
+- id: q36
+  kind: concept
+  split: test
+  text:
+    es: ¿Qué se le exige al modelo que redacta las respuestas en un RAG, además de escribir bien?
+    en: What is required of the model that writes the answers in a RAG system, besides writing well?
+  evidence:
+  - paper_id: '2407.13193'
+    quote: a RAG generator must not only be fluent, but also (i) consume longer and noisier contexts
+  reviewed: false
+- id: q37
+  kind: exact
+  split: test
+  text:
+    es: ¿Qué tipos de compresores entrena RECOMP?
+    en: Which kinds of compressors does RECOMP train?
+  evidence:
+  - paper_id: '2409.13385'
+    quote: 'Extractive Compressor: This compressor filters out irrelevant sentences, retaining only the most pertinent ones'
+    alternatives:
+    - paper_id: '2409.13385'
+      quote: 'the authors train two types of compressors: 1. Extractive Compressor'
+  reviewed: false
+- id: q38
+  kind: concept
+  split: test
+  text:
+    es: ¿Por qué dividir un documento en afirmaciones sueltas puede empeorar la búsqueda?
+    en: Why can splitting a document into standalone statements make search worse?
+  evidence:
+  - paper_id: '2602.16974'
+    quote: proposition-based segmentation decomposing text into atomic facts, producing very small chunks that lose the topical (contextual) information
+  reviewed: false
+- id: q39
+  kind: concept
+  split: test
+  text:
+    es: ¿Alcanza con probar un RAG sobre pocos documentos para saber cómo va a funcionar con muchos?
+    en: Is testing a RAG system on a few documents enough to know how it will work with many?
+  evidence:
+  - paper_id: '2608.03860'
+    quote: Small-scale experiments should therefore be treated as development checks rather than final evidence
+  reviewed: false
+- id: q40
+  kind: concept
+  split: test
+  text:
+    es: ¿Qué desventaja tiene hacer el re-ranking en varias etapas?
+    en: What is the downside of re-ranking in several stages?
+  evidence:
+  - paper_id: '2607.27523'
+    quote: the hierarchical reranking architecture, while improving precision, introduces additional computational overhead compared to single-stage rerankers
+  reviewed: false
+- id: q41
+  kind: exact
+  split: test
+  text:
+    es: ¿Cuántos documentos correctos y cuántos distractores tiene cada ejemplo de StratRAG?
+    en: How many correct documents and how many distractors does each StratRAG example have?
+  evidence:
+  - paper_id: '2604.22757'
+    quote: a pool of 15 documents — 2 gold and 13 distractors
+    alternatives:
+    - paper_id: '2604.22757'
+      quote: a pool of 15 candidate documents containing exactly 2 gold documents and 13 topically related distractors
+  reviewed: false
+- id: q42
+  kind: exact
+  split: test
+  text:
+    es: ¿Qué método de búsqueda usa RankLLM si no se elige otro?
+    en: Which retrieval method does RankLLM use if none is chosen?
+  evidence:
+  - paper_id: '2505.19284'
+    quote: is the default retrieval method, retrieving the top 100 most relevant documents per query
+  reviewed: false
+- id: q43
+  kind: exact
+  split: test
+  text:
+    es: ¿Cómo comprobaron los autores de MIRAGE que las etiquetas automáticas eran confiables?
+    en: How did the authors of MIRAGE check that the automatic labels were reliable?
+  evidence:
+  - paper_id: '2504.17137'
+    quote: we conducted human validation by randomly sampling 100 queries and 500 document chunks mapped to each query
+    alternatives:
+    - paper_id: '2504.17137'
+      quote: the annotators exhibited 95% agreement with the model’s labels, demonstrating a strong alignment with the automatic labeling process
+  reviewed: false
+- id: q44
+  kind: exact
+  split: test
+  text:
+    es: ¿Para qué usa LegalRAG la estrategia Maximum Marginal Relevance?
+    en: Why does LegalRAG use the Maximum Marginal Relevance strategy?
+  evidence:
+  - paper_id: '2504.16121'
+    quote: Maximum Marginal Relevance (MMR) is utilized as the retrieval strategy to ensure that the retrieved results are both relevant and diverse
+  reviewed: false
+- id: q45
+  kind: concept
+  split: test
+  text:
+    es: En las preguntas de varios pasos de SeedRG, ¿qué determina la dificultad del razonamiento?
+    en: In SeedRG's multi-step questions, what determines how hard the reasoning is?
+  evidence:
+  - paper_id: '2605.08838'
+    quote: reasoning difficulty is governed by graph structure, and validates the necessity of the reasoning graph check
+  reviewed: false
+- id: q46
+  kind: concept
+  split: test
+  text:
+    es: ¿Qué costos prácticos agrega la búsqueda a un asistente, frente a responder solo con lo que el modelo sabe?
+    en: What practical costs does retrieval add to an assistant, compared with answering from what the model knows?
+  evidence:
+  - paper_id: '2605.19806'
+    quote: integrating retrieval processes increases latency, negatively impacting the online user experience
+  reviewed: false
+- id: q47
+  kind: concept
+  split: test
+  text:
+    es: ¿Por qué un LLM ajustado podría ordenar documentos mejor que un cross-encoder tradicional?
+    en: Why might a fine-tuned LLM rank documents better than a traditional cross-encoder?
+  evidence:
+  - paper_id: '2607.11933'
+    quote: instruction-tuned LLMs have richer world-knowledge representations than encoder-only cross-encoders
+  reviewed: false
+- id: q48
+  kind: comparison
+  split: test
+  text:
+    es: ¿En qué se fijan para reordenar documentos el sistema financiero jerárquico y el biomédico de BioASQ?
+    en: What do the hierarchical financial system and the BioASQ biomedical system look at when reordering documents?
+  evidence:
+  - paper_id: '2607.27523'
+    quote: fine-grained contextual relationships, such as cross-sentence financial dependencies and numerical consistency across tables and text
+  - paper_id: '2608.01468'
+    quote: heuristic signals, such as title overlap, key phrase matching, and entity-level alignment, are incorporated to further refine ranking
+  reviewed: false
+- id: q49
+  kind: comparison
+  split: test
+  text:
+    es: ¿A partir de qué datos existentes se armaron MIRAGE y StratRAG?
+    en: Which existing datasets were MIRAGE and StratRAG built from?
+  evidence:
+  - paper_id: '2504.17137'
+    quote: Datasets such as PopQA, Natural Questions (NQ), TriviaQA, IfQA, and DROP were chosen
+  - paper_id: '2604.22757'
+    quote: a dataset that restructures HotpotQA into a retrieval-first evaluation format
+    alternatives:
+    - paper_id: '2604.22757'
+      quote: a clean, structured retrieval benchmark derived from HotpotQA with verified gold-document indices
+  reviewed: false
+- id: q50
+  kind: comparison
+  split: test
+  text:
+    es: ¿De dónde salen los datos de entrenamiento de E5 y los de Gecko?
+    en: Where does the training data of E5 and of Gecko come from?
+  evidence:
+  - paper_id: '2212.03533'
+    quote: by harvesting heterogeneous semi-structured data sources. Let (q, p) denote a text pair
+    alternatives:
+    - paper_id: '2212.03533'
+      quote: we mine and assemble CCPairs, a large high-quality text pair dataset from web sources
+  - paper_id: '2403.20327'
+    quote: Gecko is trained on an LLM-generated synthetic dataset FRet that contains LLM-ranked positives and negatives
+    alternatives:
+    - paper_id: '2403.20327'
+      quote: generating synthetic data for training multi-task text embedding models, leveraging the power of LLMs through a two-step distillation process
+    - paper_id: '2403.20327'
+      quote: queries are generated from LLMs, and their positive and negative passages are mined by LLMs
+  reviewed: false
+- id: u01
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Cuánto cuesta por mes usar Pinecone?
+    en: How much does Pinecone cost per month?
+  evidence: []
+  reviewed: false
+- id: u02
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Qué modelo de embeddings usa NotebookLM?
+    en: Which embedding model does NotebookLM use?
+  evidence: []
+  reviewed: false
+- id: u03
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Cómo se crea un índice HNSW con pgvector en PostgreSQL?
+    en: How do you create an HNSW index with pgvector in PostgreSQL?
+  evidence: []
+  reviewed: false
+- id: u04
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Qué obligaciones impone la ley europea de IA a los sistemas RAG?
+    en: What obligations does the EU AI Act place on RAG systems?
+  evidence: []
+  reviewed: false
+- id: u05
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Cuánta energía consumió el entrenamiento de E5?
+    en: How much energy did training E5 consume?
+  evidence: []
+  reviewed: false
+- id: u06
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Cuánto gana en promedio alguien que desarrolla sistemas RAG?
+    en: What is the average salary of someone who builds RAG systems?
+  evidence: []
+  reviewed: false
+- id: u07
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Cómo se hace funcionar un RAG dentro de un teléfono?
+    en: How do you run a RAG system on a phone?
+  evidence: []
+  reviewed: false
+- id: u08
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Qué tan bien funcionan los embeddings multilingües en guaraní?
+    en: How well do multilingual embeddings work in Guarani?
+  evidence: []
+  reviewed: false
+- id: u09
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Cuál fue el primer producto comercial que usó RAG y en qué año salió?
+    en: What was the first commercial product to use RAG, and what year was it released?
+  evidence: []
+  reviewed: false
+- id: u10
+  kind: unanswerable
+  split: unanswerable
+  text:
+    es: ¿Qué nDCG@10 obtuvo Glance en TREC DL19?
+    en: What nDCG@10 did Glance get on TREC DL19?
+  evidence: []
+  reviewed: false
