@@ -287,3 +287,119 @@
     - paper_id: '2608.03860'
       quote: BM25+BGE-M3 fusion is more robust than either component alone in our setting
   reviewed: true
+- id: q21
+  kind: concept
+  split: test
+  text:
+    es: ¿Cuál es la mejor forma de dividir un texto legal para buscar en él?
+    en: What is the best way to split a legal text for search?
+  evidence:
+  - paper_id: '2605.19806'
+    quote: particularly section and subsection - based retrieval—achieve the highest recall
+    alternatives:
+    - paper_id: '2605.19806'
+      quote: the strongest Recall@10 is achieved by methods that preserve the statutory structure of the BGB
+  reviewed: false
+- id: q22
+  kind: concept
+  split: test
+  text:
+    es: ¿Qué pasa si se comprimen los tokens en las primeras capas de un re-ranker?
+    en: What happens if tokens are compressed in the first layers of a re-ranker?
+  evidence:
+  - paper_id: '2605.20683'
+    quote: early-layer compression (layer 2-4) significantly harms ranking quality, suggesting that initial layers encode critical matching signals
+  reviewed: false
+- id: q23
+  kind: concept
+  split: test
+  text:
+    es: ¿El re-ranking puede arreglar una búsqueda que no trajo el documento correcto?
+    en: Can re-ranking fix a search that did not bring back the right document?
+  evidence:
+  - paper_id: '2610.15837'
+    quote: Reranking occasionally amplified dense retrieval errors when the correct scientific publication was absent from the initial top-k candidate pool
+  reviewed: false
+- id: q24
+  kind: concept
+  split: test
+  text:
+    es: ¿Cómo se pueden descartar documentos poco relevantes sin hacer una llamada extra a un LLM por cada uno?
+    en: How can irrelevant documents be discarded without an extra LLM call for each one?
+  evidence:
+  - paper_id: '2409.13385'
+    quote: By embedding both the documents and the query, it selectively returns only those documents that exhibit sufficiently similar embeddings to the query
+  reviewed: false
+- id: q25
+  kind: concept
+  split: test
+  text:
+    es: ¿Hace falta un modelo comercial como GPT-4 para evaluar las respuestas de un RAG?
+    en: Do you need a commercial model such as GPT-4 to evaluate RAG answers?
+  evidence:
+  - paper_id: '2503.16161'
+    quote: quantized Llama3 70B and Gemma2 9B perform similarly to the enterprise LLM evaluators
+  reviewed: false
+- id: q26
+  kind: exact
+  split: test
+  text:
+    es: En la búsqueda híbrida, ¿qué valor de alfa funcionó mejor para ponderar la parte de palabras clave?
+    en: In hybrid search, which alpha value worked best to weight the keyword part?
+  evidence:
+  - paper_id: '2407.01219'
+    quote: The results indicate that an \alpha value of 0.3 yields the best performance
+  reviewed: false
+- id: q27
+  kind: exact
+  split: test
+  text:
+    es: ¿Cómo calcula Deepchecks la métrica Grounded in Context?
+    en: How does Deepchecks compute its Grounded in Context metric?
+  evidence:
+  - paper_id: '2605.14488'
+    quote: Extracting factual statements from the LLM’s output using a proprietary small language model (SLM) for information density classification
+    alternatives:
+    - paper_id: '2605.14488'
+      quote: Calculating an entailment score for each factual statement based on the chunks of the documents most relevant for it
+  reviewed: false
+- id: q28
+  kind: exact
+  split: test
+  text:
+    es: ¿Cuánta memoria adicional necesita Glance para que el modelo que responde también haga el re-ranking?
+    en: How much additional memory does Glance need so that the answering model also does the re-ranking?
+  evidence:
+  - paper_id: '2610.40454'
+    quote: supports generation, general decisions and reranking, with approximately 0.1 GiB of additional memory per decision skill
+  reviewed: false
+- id: q29
+  kind: comparison
+  split: test
+  text:
+    es: ¿En qué se diferencian LTC y el re-ranker basado en LLaMA 3 para reducir el costo de cómputo?
+    en: How do LTC and the LLaMA 3 based re-ranker differ in the way they reduce compute cost?
+  evidence:
+  - paper_id: '2605.20683'
+    quote: applies adaptive token pooling at intermediate transformer layers
+    alternatives:
+    - paper_id: '2605.20683'
+      quote: token compression should be applied at intermediate transformer layers rather than at the input embedding level
+  - paper_id: '2607.11933'
+    quote: followed by 4-bit quantization for efficient inference. The resulting model replaces the cross-encoder
+    alternatives:
+    - paper_id: '2607.11933'
+      quote: adapting LLaMA 3 8B as a drop-in reranker in RAG pipelines, using LoRA adapters and 4-bit quantization
+  reviewed: false
+- id: q30
+  kind: comparison
+  split: test
+  text:
+    es: ¿Cómo intentan mejorar la búsqueda LegalRAG y el sistema biomédico de BioASQ cuando los primeros resultados son flojos?
+    en: How do LegalRAG and the BioASQ biomedical system try to improve retrieval when the first results are weak?
+  evidence:
+  - paper_id: '2504.16121'
+    quote: an advanced RAG pipeline that incorporates a relevance check and query refinement
+  - paper_id: '2608.01468'
+    quote: conditional weak-question recovery strategy that applies semantic expansion, relationship-aware augmentation, and selective result merging
+  reviewed: false
