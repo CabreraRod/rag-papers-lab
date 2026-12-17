@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from rag.models import Chunk
-from rag.store import DEFAULT_DSN, Store
+from rag.store import DEFAULT_DSN, Store, database_url
 
 TEST_DSN = os.environ.get("RAG_TEST_DATABASE_URL", DEFAULT_DSN + "_test")
 CHUNKS = [Chunk(f"p:{i:04d}", "p", "Sección", i, f"text {i}") for i in range(3)]
@@ -52,3 +52,15 @@ def test_failed_indexing_keeps_the_previous_chunks(store):
 def test_database_off_explains_how_to_start_it():
     with pytest.raises(RuntimeError, match="docker compose up -d"):
         Store("postgresql://localhost:1/none")
+
+
+def test_connection_error_keeps_the_real_cause():
+    with pytest.raises(RuntimeError, match="(?i)port 1 .*RAG_DATABASE_URL"):
+        Store("postgresql://localhost:1/none")
+
+
+def test_database_url_comes_from_the_env_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("RAG_DATABASE_URL", raising=False)
+    (tmp_path / ".env").write_text("RAG_DATABASE_URL=postgresql://from-env-file/rag\n")
+    monkeypatch.chdir(tmp_path)
+    assert database_url() == "postgresql://from-env-file/rag"

@@ -1,6 +1,7 @@
 """Run every retrieval variant over the questions and summarise the results."""
 
 import json
+import math
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -101,7 +102,7 @@ def to_markdown(run: Run) -> str:
         rows = [r for r in run.records if (r.variant, r.language) == (variant, language)]
         scores = [_interval(rows, lambda r, name=name: getattr(r, name)) for name in METRICS]
         times = sorted(r.timings_ms["total"] for r in rows)
-        p95 = times[min(len(times) - 1, int(0.95 * len(times)))]
+        p95 = times[math.ceil(0.95 * len(times)) - 1]
         cells = [variant, language, *scores, f"{median(times):.0f}", f"{p95:.0f}"]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)

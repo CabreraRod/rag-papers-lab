@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 import yaml
 
@@ -38,6 +40,7 @@ def test_check_questions_counts_groups_and_pending_reviews(tmp_path, monkeypatch
 
 class FakeEmbedder:
     model_name = "fake-embedder"
+    revision = "e1"
 
     def count_tokens(self, text):
         return len(text.split())
@@ -94,6 +97,7 @@ def test_search_before_indexing_says_what_to_run(monkeypatch, capsys):
 
 class FakeReranker:
     model_name = "fake-reranker"
+    revision = "r1"
 
     def rerank(self, query, hits, texts):
         return hits
@@ -133,3 +137,18 @@ def test_evaluate_refuses_the_test_split_without_final(indexed, tmp_path, capsys
     assert main(["evaluate", *indexed, "--split", "test"]) == 1
     assert "--final" in capsys.readouterr().err
     assert not (tmp_path / "runs").exists()
+
+
+def test_evaluate_refuses_an_index_that_does_not_match_the_papers(indexed, monkeypatch, capsys):
+    stale = [replace(c, text="old text") for c in MemoryStore.chunks]
+    monkeypatch.setattr(MemoryStore, "chunks", stale)
+    assert main(["evaluate", *indexed]) == 1
+    assert "rag index" in capsys.readouterr().err
+
+
+def test_saved_run_records_what_is_needed_to_reproduce_it(indexed, tmp_path):
+    assert main(["evaluate", *indexed]) == 0
+    [saved] = (tmp_path / "runs").glob("*.json")
+    config = load_run(saved).config
+    assert len(config["chunks_sha256"]) == 64
+    assert config["embedding_revision"] == "e1" and config["reranking_revision"] == "r1"

@@ -5,12 +5,19 @@ from sentence_transformers import CrossEncoder
 from rag.models import Hit
 
 RERANKING_MODEL = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+RERANKING_REVISION = "1427fd652930e4ba29e8149678df786c240d8825"
 
 
 class Reranker:
-    def __init__(self, model_name: str = RERANKING_MODEL, model: CrossEncoder | None = None):
+    def __init__(
+        self,
+        model_name: str = RERANKING_MODEL,
+        revision: str = RERANKING_REVISION,
+        model: CrossEncoder | None = None,
+    ):
         self.model_name = model_name
-        self._model = model or CrossEncoder(model_name, device="cpu")
+        self.revision = revision
+        self._model = model or CrossEncoder(model_name, revision=revision, device="cpu")
 
     def rerank(self, query: str, hits: list[Hit], texts: dict[str, str]) -> list[Hit]:
         if not hits:

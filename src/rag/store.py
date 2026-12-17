@@ -4,6 +4,7 @@ import os
 
 import numpy as np
 import psycopg
+from dotenv import dotenv_values
 from pgvector.psycopg import register_vector
 
 from rag.models import Chunk, Hit
@@ -24,7 +25,9 @@ CREATE TABLE IF NOT EXISTS chunks (
 
 
 def database_url() -> str:
-    return os.environ.get("RAG_DATABASE_URL", DEFAULT_DSN)
+    """The environment wins over a `.env` file in the current folder."""
+    name = "RAG_DATABASE_URL"
+    return os.environ.get(name) or dotenv_values(".env").get(name) or DEFAULT_DSN
 
 
 class Store:
@@ -33,7 +36,9 @@ class Store:
             self._connection = psycopg.connect(dsn or database_url(), autocommit=True, connect_timeout=5)
         except psycopg.OperationalError as error:
             raise RuntimeError(
-                "cannot reach Postgres. Open Docker Desktop and run: docker compose up -d"
+                f"cannot connect to Postgres: {' '.join(str(error).split())} "
+                "If it is not running, open Docker and run: docker compose up -d. "
+                "If you changed the password, set RAG_DATABASE_URL in .env to match."
             ) from error
         self._connection.execute(SCHEMA)
         register_vector(self._connection)

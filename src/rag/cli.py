@@ -1,9 +1,12 @@
 """Command line entry point: `rag <command>`."""
 
 import argparse
+import hashlib
+import json
 import sys
 import time
 from collections import Counter
+from dataclasses import astuple
 from pathlib import Path
 from typing import get_args
 
@@ -12,7 +15,7 @@ from rag.bm25 import BM25
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
 from rag.evaluate import differences, evaluate, save_run, select_questions, to_markdown
-from rag.models import Chunk, Question
+from rag.models import Chunk, Paper, Question
 from rag.questions import load_questions
 from rag.rerank import Reranker
 from rag.retrieval import RERANKED, Retriever, Variant
@@ -125,18 +128,22 @@ def _index(args: argparse.Namespace) -> None:
     start = time.perf_counter()
     embedder = Embedder()
     papers = corpus.load_papers(args.papers)
-    chunks = [
-        chunk
-        for paper in papers
-        for chunk in chunk_sections(
-            paper.arxiv_id, ingest.load_sections(paper, args.cache), embedder.count_tokens
-        )
-    ]
+    chunks = _chunk_corpus(papers, args.cache, embedder)
     with Store() as store:  # fail early if the database is off, before the slow step
         vectors = embedder.embed_passages([chunk.text for chunk in chunks])
         store.replace_all(chunks, vectors)
     seconds = time.perf_counter() - start
     print(f"indexed {len(chunks)} chunks from {len(papers)} papers in {seconds:.0f} s")
+
+
+def _chunk_corpus(papers: list[Paper], cache: Path, embedder: Embedder) -> list[Chunk]:
+    return [
+        chunk
+        for paper in papers
+        for chunk in chunk_sections(
+            paper.arxiv_id, ingest.load_sections(paper, cache), embedder.count_tokens
+        )
+    ]
 
 
 def _search(args: argparse.Namespace) -> None:
@@ -157,6 +164,9 @@ def _evaluate(args: argparse.Namespace) -> None:
     with Store() as store:
         chunks = _indexed_chunks(store)
         embedder = Embedder()
+        current = _chunk_corpus(corpus.load_papers(args.papers), args.cache, embedder)
+        if _sha256(current) != _sha256(chunks):
+            raise RuntimeError("the index does not match the papers or the chunking. Run: rag index")
         reranker = Reranker() if RERANKED.keys() & set(args.variants) else None
         bm25 = BM25(chunks, args.k1, args.b)
         retriever = Retriever(embedder, store, bm25, chunks, reranker, args.rrf_k)
@@ -164,8 +174,11 @@ def _evaluate(args: argparse.Namespace) -> None:
             "split": args.split,
             "questions": len(questions),
             "chunks": len(chunks),
+            "chunks_sha256": _sha256(chunks),
             "embedding_model": embedder.model_name,
+            "embedding_revision": embedder.revision,
             "reranking_model": reranker.model_name if reranker else None,
+            "reranking_revision": reranker.revision if reranker else None,
             "k1": args.k1,
             "b": args.b,
             "rrf_k": args.rrf_k,
@@ -174,6 +187,12 @@ def _evaluate(args: argparse.Namespace) -> None:
     print(to_markdown(run))
     print(f"\n{differences(run)}")
     print(f"\n{len(questions)} {args.split} questions, saved to {save_run(run, args.out)}")
+
+
+def _sha256(chunks: list[Chunk]) -> str:
+    """Fingerprint of the indexed text, the same whatever order the chunks come in."""
+    rows = sorted(astuple(chunk) for chunk in chunks)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 
 
 def _indexed_chunks(store: Store) -> list[Chunk]:

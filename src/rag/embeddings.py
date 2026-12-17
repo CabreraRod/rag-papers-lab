@@ -4,12 +4,19 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
+EMBEDDING_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
 
 
 class Embedder:
-    def __init__(self, model_name: str = EMBEDDING_MODEL, model: SentenceTransformer | None = None):
+    def __init__(
+        self,
+        model_name: str = EMBEDDING_MODEL,
+        revision: str = EMBEDDING_REVISION,
+        model: SentenceTransformer | None = None,
+    ):
         self.model_name = model_name
-        self._model = model or SentenceTransformer(model_name, device="cpu")
+        self.revision = revision
+        self._model = model or SentenceTransformer(model_name, revision=revision, device="cpu")
 
     def embed_query(self, text: str) -> np.ndarray:
         return self._encode([f"query: {text}"])[0]

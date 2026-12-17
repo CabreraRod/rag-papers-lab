@@ -107,3 +107,11 @@ def test_differences_are_paired_by_question_across_languages():
 
 def test_differences_need_the_baseline():
     assert differences(Run("now", {}, []), baseline="dense") == ""
+
+
+def test_p95_is_the_nearest_rank_and_not_the_maximum():
+    records = [
+        Record(f"q{i}", "es", "dense", [], 0.0, 0.0, 0.0, 0.0, {"total": float(i)})
+        for i in range(1, 21)
+    ]
+    assert to_markdown(Run("now", {}, records)).endswith("| 10 | 19 |")
