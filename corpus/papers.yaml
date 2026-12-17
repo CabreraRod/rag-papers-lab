@@ -1,0 +1,376 @@
+- arxiv_id: '2407.13193'
+  version: 4
+  title: 'Retrieval-Augmented Generation for Natural Language Processing: A Survey'
+  authors:
+  - Shangyu Wu
+  - Ying Xiong
+  - Yufei Cui
+  - Haolun Wu
+  - Can Chen
+  - Ye Yuan
+  - Lianming Huang
+  - Xue Liu
+  - Tei-Wei Kuo
+  - Nan Guan
+  - Chun Jason Xue
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2407.01219'
+  version: 1
+  title: Searching for Best Practices in Retrieval-Augmented Generation
+  authors:
+  - Xiaohua Wang
+  - Zhenghua Wang
+  - Xuan Gao
+  - Feiran Zhang
+  - Yixin Wu
+  - Zhibo Xu
+  - Tianyuan Shi
+  - Zhengyuan Wang
+  - Shizheng Li
+  - Qi Qian
+  - Ruicheng Yin
+  - Changze Lv
+  - Xiaoqing Zheng
+  - Xuanjing Huang
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2409.13385'
+  version: 2
+  title: 'Contextual Compression in Retrieval-Augmented Generation for Large Language Models: A Survey'
+  authors:
+  - Sourav Verma
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2602.16974'
+  version: 1
+  title: 'Beyond Chunk-Then-Embed: A Comprehensive Taxonomy and Evaluation of Document Chunking Strategies
+    for Information Retrieval'
+  authors:
+  - Yongjie Zhou
+  - Shuai Wang
+  - Bevan Koopman
+  - Guido Zuccon
+  license: http://creativecommons.org/licenses/by-sa/4.0/
+- arxiv_id: '2608.16586'
+  version: 2
+  title: When Is Complex Chunking Worth It? A Multi-Objective Evaluation of Chunking Methods at Scale
+  authors:
+  - Laura Caspari
+  - Kanishka Ghosh Dastidar
+  - Michael Dinzinger
+  - Jelena Mitrovi\'c
+  - Michael Granitzer
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2507.09935'
+  version: 1
+  title: Enhancing Retrieval Augmented Generation with Hierarchical Text Segmentation Chunking
+  authors:
+  - Hai Toan Nguyen
+  - Tien Dat Nguyen
+  - Viet Ha Nguyen
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2607.18155'
+  version: 1
+  title: Testing Retrieval-Augmented Generation Systems with Chunk Coverage
+  authors:
+  - Jinhan Kim
+  - Samuele Pasini
+  - Paolo Tonella
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2605.19806'
+  version: 2
+  title: Chunking German Legal Code
+  authors:
+  - Max Prior
+  - Natalia Milanova
+  - Andreas Schultz
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2609.01617'
+  version: 1
+  title: Hybrid Retrieval-Augmented Generation with Knowledge Graph Expansion, RRF Fusion, and Per-Chunk
+    Grounded Evaluation for Enterprise Document Search
+  authors:
+  - Harish Saragadam
+  - Sudhanshu Sharma
+  - Meghana Pujari
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2608.01468'
+  version: 1
+  title: Retrieval Augmented Biomedical Question Answering with Weak Question Recovery and Neural Reranking
+    for BioASQ Task 14b
+  authors:
+  - Xueying Zhao
+  - Lee Mai
+  - Balaji Anandganesh
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2504.16121'
+  version: 1
+  title: 'LegalRAG: A Hybrid RAG System for Multilingual Legal Information Retrieval'
+  authors:
+  - Muhammad Rafsan Kabir
+  - Rafeed Mohammad Sultan
+  - Fuad Rahman
+  - Mohammad Ruhul Amin
+  - Sifat Momen
+  - Nabeel Mohammed
+  - Shafin Rahman
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2604.22757'
+  version: 1
+  title: 'StratRAG: A Multi-Hop Retrieval Evaluation Dataset for Retrieval-Augmented Generation Systems'
+  authors:
+  - Aryan Patodiya
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2510.13329'
+  version: 2
+  title: Embedding-Based Context-Aware Reranker
+  authors:
+  - Ye Yuan
+  - Mohammad Amin Shabani
+  - Siqi Liu
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2505.19284'
+  version: 1
+  title: 'RankLLM: A Python Package for Reranking with LLMs'
+  authors:
+  - Sahel Sharifymoghaddam
+  - Ronak Pradeep
+  - Andre Slavescu
+  - Ryan Nguyen
+  - Andrew Xu
+  - Zijian Chen
+  - Yilin Zhang
+  - Yidi Chen
+  - Jasper Xian
+  - Jimmy Lin
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2607.27523'
+  version: 1
+  title: Hierarchical Reranking for Scalable Financial RAG System
+  authors:
+  - Joohyun Lee
+  - Sungwoo Hong
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2607.11933'
+  version: 1
+  title: Transforming LLMs into Efficient Cross-Encoders via Knowledge Distillation for RAG Reranking
+  authors:
+  - Shreeya Dasa Lakshminath
+  - Shubhan S
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2608.03860'
+  version: 1
+  title: 'SciRet: A Compute-Aware Empirical Study of Retrieval and Reranking for Scientific RAG'
+  authors:
+  - Kaysarul Anas Apurba
+  - Md. Hasibul Hasan
+  - Rofiqul Alam Shehab
+  - Asab Azad
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2603.04816'
+  version: 2
+  title: Scaling Laws for Cross-Encoder Reranking
+  authors:
+  - Rahul Seetharaman
+  - Aman Bansal
+  - Hamed Zamani
+  - Kaustubh Dhole
+  license: http://creativecommons.org/licenses/by-sa/4.0/
+- arxiv_id: '2605.20683'
+  version: 2
+  title: Layer-wise Token Compression for Efficient Document Reranking
+  authors:
+  - Shengyao Zhuang
+  - Zhichao Xu
+  - Ivano Lauriola
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2610.40454'
+  version: 1
+  title: 'Glance: The Generator Is Its Own Reranker'
+  authors:
+  - Adilet Metinov
+  - Chingiz Arziev
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2612.08384'
+  version: 1
+  title: 'Nostrano: Native Italian Retrieval Data and a Compact Reranker Trained on It'
+  authors:
+  - Enrico Nello
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2309.15217'
+  version: 2
+  title: 'Ragas: Automated Evaluation of Retrieval Augmented Generation'
+  authors:
+  - Shahul Es
+  - Jithin James
+  - Luis Espinosa-Anke
+  - Steven Schockaert
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2404.13781'
+  version: 1
+  title: Evaluating Retrieval Quality in Retrieval-Augmented Generation
+  authors:
+  - Alireza Salemi
+  - Hamed Zamani
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2504.17137'
+  version: 1
+  title: 'MIRAGE: A Metric-Intensive Benchmark for Retrieval-Augmented Generation Evaluation'
+  authors:
+  - Chanhee Park
+  - Hyeonseok Moon
+  - Chanjun Park
+  - Heuiseok Lim
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2503.16161'
+  version: 1
+  title: Towards Lighter and Robust Evaluation for Retrieval Augmented Generation
+  authors:
+  - Alex-Razvan Ispas
+  - Charles-Elie Simon
+  - Fabien Caspani
+  - Vincent Guigue
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2605.14488'
+  version: 1
+  title: 'Deepchecks: Evaluating Retrieval-Augmented Generation (RAG)'
+  authors:
+  - Assaf Gerner
+  - Netta Madvil
+  - Nadav Barak
+  - Alex Zaikman
+  - Jonatan Liberman
+  - Liron Hamra
+  - Rotem Brazilay
+  - Shay Tsadok
+  - Yaron Friedman
+  - Neal Harow
+  - Noam Bresler
+  - Shir Chorev
+  - Philip Tannor
+  - Lior Rokach
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2501.12789'
+  version: 1
+  title: Generating Diverse Q&A Benchmarks for RAG Evaluation with DataMorgana
+  authors:
+  - Simone Filice
+  - Guy Horowitz
+  - David Carmel
+  - Zohar Karnin
+  - Liane Lewin-Eytan
+  - Yoelle Maarek
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2605.08838'
+  version: 1
+  title: Generating Leakage-Free Benchmarks for Robust RAG Evaluation
+  authors:
+  - Jiayi Liu
+  - Jiaxing Zhang
+  - Bowen Jin
+  - Jennifer Neville
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2603.01710'
+  version: 1
+  title: 'Legal RAG Bench: an end-to-end benchmark for legal RAG'
+  authors:
+  - Abdur-Rahman Butler
+  - Umar Butler
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2212.03533'
+  version: 2
+  title: Text Embeddings by Weakly-Supervised Contrastive Pre-training
+  authors:
+  - Liang Wang
+  - Nan Yang
+  - Xiaolong Huang
+  - Binxing Jiao
+  - Linjun Yang
+  - Daxin Jiang
+  - Rangan Majumder
+  - Furu Wei
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2403.20327'
+  version: 1
+  title: 'Gecko: Versatile Text Embeddings Distilled from Large Language Models'
+  authors:
+  - Jinhyuk Lee
+  - Zhuyun Dai
+  - Xiaoqi Ren
+  - Blair Chen
+  - Daniel Cer
+  - Jeremy R. Cole
+  - Kai Hui
+  - Michael Boratko
+  - Rajvi Kapadia
+  - Wen Ding
+  - Yi Luan
+  - Sai Meher Karthik Duddu
+  - Gustavo Hernandez Abrego
+  - Weiqiang Shi
+  - Nithi Gupta
+  - Aditya Kusupati
+  - Prateek Jain
+  - Siddhartha Reddy Jonnalagadda
+  - Ming-Wei Chang
+  - Iftekhar Naim
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2204.13679'
+  version: 1
+  title: Curriculum Learning for Dense Retrieval Distillation
+  authors:
+  - Hansi Zeng
+  - Hamed Zamani
+  - Vishwa Vinay
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2112.07771'
+  version: 1
+  title: Boosted Dense Retriever
+  authors:
+  - Patrick Lewis
+  - Barlas O\u{g}uz
+  - Wenhan Xiong
+  - Fabio Petroni
+  - Wen-tau Yih
+  - Sebastian Riedel
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2605.07158'
+  version: 1
+  title: 'Topic Is Not Agenda: A Citation-Community Audit of Text Embeddings'
+  authors:
+  - Junseon Yoo
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '1810.10176'
+  version: 2
+  title: Text Embeddings for Retrieval From a Large Knowledge Base
+  authors:
+  - Tolgahan Cakaloglu
+  - Christian Szegedy
+  - Xiaowei Xu
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2509.13930'
+  version: 3
+  title: 'Linguistic Nepotism: Trading-off Quality for Language Preference in Multilingual RAG'
+  authors:
+  - Dayeon Ki
+  - Marine Carpuat
+  - Paul McNamee
+  - Daniel Khashabi
+  - Eugene Yang
+  - Dawn Lawrie
+  - Kevin Duh
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2605.24556'
+  version: 1
+  title: 'The Multilingual Curse at the Retrieval Layer: Evidence from Amharic'
+  authors:
+  - Yosef Worku Alemneh
+  - Kidist Amde Mekonnen
+  - Maarten de Rijke
+  license: http://creativecommons.org/licenses/by/4.0/
+- arxiv_id: '2610.15837'
+  version: 1
+  title: 'KhyontekAI at CheckThat! 2026: Multilingual Dense Retrieval and Cross-Encoder Reranking for
+    Scientific Web Claims'
+  authors:
+  - Bhargab Jyoti Bhuyan
+  - Pritam Deka
+  license: http://creativecommons.org/licenses/by/4.0/
