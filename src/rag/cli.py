@@ -2,12 +2,15 @@
 
 import argparse
 import sys
+from collections import Counter
 from pathlib import Path
 
 from rag import corpus, ingest
+from rag.questions import load_questions
 
 PAPERS = Path("corpus/papers.yaml")
 HTML_CACHE = Path("data/html")
+QUESTIONS = Path("eval/questions.yaml")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,6 +30,12 @@ def main(argv: list[str] | None = None) -> int:
     download.add_argument("--papers", type=Path, default=PAPERS)
     download.add_argument("--cache", type=Path, default=HTML_CACHE)
     download.set_defaults(run=_download)
+
+    check = commands.add_parser("check-questions", help="validate the evaluation questions")
+    check.add_argument("--papers", type=Path, default=PAPERS)
+    check.add_argument("--cache", type=Path, default=HTML_CACHE)
+    check.add_argument("--questions", type=Path, default=QUESTIONS)
+    check.set_defaults(run=_check_questions)
 
     args = parser.parse_args(argv)
     try:
@@ -55,6 +64,22 @@ def _download(args: argparse.Namespace) -> None:
         print(f"{paper.arxiv_id}  {len(sections)} sections  {words} words  {paper.title}")
     if failed:
         raise RuntimeError(f"{len(failed)} papers could not be read: {', '.join(failed)}")
+
+
+def _check_questions(args: argparse.Namespace) -> None:
+    paper_text = {
+        paper.arxiv_id: "\n".join(
+            text
+            for section in ingest.load_sections(paper, args.cache)
+            for text in section.paragraphs
+        )
+        for paper in corpus.load_papers(args.papers)
+    }
+    questions = load_questions(args.questions, paper_text)
+    splits = Counter(question.split for question in questions)
+    pending = sum(not question.reviewed for question in questions)
+    counts = ", ".join(f"{split} {splits[split]}" for split in ("dev", "test", "unanswerable"))
+    print(f"{counts}, pending review {pending}")
 
 
 if __name__ == "__main__":

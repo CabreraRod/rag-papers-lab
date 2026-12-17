@@ -1,6 +1,10 @@
 """Types shared by every stage of the pipeline."""
 
 from dataclasses import dataclass
+from typing import Literal
+
+Kind = Literal["concept", "exact", "comparison", "unanswerable"]
+Split = Literal["dev", "test", "unanswerable"]
 
 
 @dataclass(frozen=True)
@@ -31,3 +35,19 @@ class Chunk:
 class Hit:
     chunk_id: str
     score: float
+
+
+@dataclass(frozen=True)
+class Evidence:
+    paper_id: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    kind: Kind
+    split: Split
+    text: dict[str, str]
+    evidence: list[Evidence]
+    reviewed: bool
