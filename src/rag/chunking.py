@@ -25,7 +25,7 @@ def chunk_sections(
         pieces = [
             piece
             for paragraph in section.paragraphs
-            for piece in _split(paragraph.strip(), count_tokens, max_tokens)
+            for piece in _split_paragraph(paragraph.strip(), count_tokens, max_tokens)
         ]
         for text in _pack(pieces, count_tokens, max_tokens, max_overlap):
             position = len(chunks)
@@ -49,6 +49,24 @@ def _pack(
     if current:
         texts.append("\n".join(current))
     return texts
+
+
+def _split_paragraph(text: str, count_tokens: CountTokens, max_tokens: int) -> list[str]:
+    """Split, repeating a table's caption and header so its numbers keep their meaning."""
+    if count_tokens(text) <= max_tokens:
+        return [text]
+    match = re.match(r"[^|]* \| .*?; ", text)
+    if match:
+        header, rows = match[0], text[match.end() :]
+        notes: list[str] = []
+        if count_tokens(header) > max_tokens // 2:  # keep one full copy, repeat a short one
+            sentences = re.split(r"(?<=\.)\s+", header)
+            notes = _split(" ".join(sentences[:-1]), count_tokens, max_tokens)
+            header = " ".join([sentences[0], sentences[-1]]) if len(sentences) > 1 else header
+        room = max_tokens - count_tokens(header)
+        if room >= max_tokens // 2:
+            return notes + [header + piece for piece in _split(rows, count_tokens, room)]
+    return _split(text, count_tokens, max_tokens)
 
 
 def _split(paragraph: str, count_tokens: CountTokens, max_tokens: int) -> list[str]:

@@ -52,10 +52,23 @@ def _simplify(soup: BeautifulSoup, root: Tag) -> None:
     for math in root.find_all("math"):
         math.replace_with(soup.new_string(math.get("alttext", "")))
     for table in reversed(root.select(".ltx_tabular")):  # innermost first
-        rows = [[_text(cell) for cell in row.select(".ltx_td")] for row in table.select(".ltx_tr")]
-        table.replace_with(soup.new_string("; ".join(" | ".join(row) for row in rows if any(row))))
+        table.replace_with(soup.new_string(_table_text(table)))
+    for figure in root.find_all("figure"):
+        caption = figure.find("figcaption", recursive=False)
+        if caption:
+            figure.insert(0, caption.extract())
     for block in root.find_all(BLOCKS):
         block.append(NavigableString(" "))  # keeps neighbouring blocks apart
+
+
+def _table_text(table: Tag) -> str:
+    """Rows separated by "; ". Header rows share the first one, joined by " / "."""
+    header, body = [], []
+    for row in table.select(".ltx_tr"):
+        cells = [_text(cell) for cell in row.select(".ltx_td")]
+        if any(cells):
+            (header if row.find_parent(class_="ltx_thead") else body).append(" | ".join(cells).strip())
+    return "; ".join([" / ".join(header), *body] if header else body)
 
 
 def _sections(node: Tag) -> Iterator[Section]:

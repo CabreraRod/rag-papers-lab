@@ -63,3 +63,24 @@ def test_unbroken_string_over_the_limit_is_split_even_between_words():
     chunks = chunk_sections("p", [Section("A", [text])], len)
     assert all(len(c.text) <= 300 for c in chunks)
     assert "".join("".join(c.text.split()) for c in chunks) == text.replace(" ", "")
+
+
+def test_every_piece_of_a_split_table_keeps_caption_and_header():
+    rows = [f"model{i} | 0.{i:03d}" for i in range(200)]
+    table = "Table 1: Results; by model. Model | Recall; " + "; ".join(rows)
+    chunks = chunk_sections("p", [Section("A", [table])], words)
+    assert len(chunks) > 1
+    assert all(c.text.startswith("Table 1: Results; by model. Model | Recall; ") for c in chunks)
+    assert all(words(c.text) <= 300 for c in chunks)
+    text = " ".join(c.text for c in chunks)
+    assert all(row in text for row in rows)
+
+
+def test_long_caption_is_shortened_to_its_first_sentence_in_split_tables():
+    caption = "Table 3: Scores by model. " + "Bold marks the best value here. " * 40
+    rows = [f"model{i} | 0.{i:03d}" for i in range(200)]
+    table = f"{caption}Model | Recall; " + "; ".join(rows)
+    chunks = chunk_sections("p", [Section("A", [table])], words)
+    assert all(c.text.startswith("Table 3: Scores by model. Model | Recall; ") for c in chunks[1:])
+    assert all(words(c.text) <= 300 for c in chunks)
+    assert "Bold marks the best value here." in chunks[0].text

@@ -60,3 +60,14 @@ def test_download_uses_cache(tmp_path, monkeypatch):
 def test_load_sections_downloads_and_parses(tmp_path, monkeypatch):
     monkeypatch.setattr(ingest, "_get", lambda url: HTML)
     assert load_sections(PAPER, tmp_path) == extract_sections(HTML, "2401.00001")
+
+
+def test_table_starts_with_caption_and_joins_its_header_rows():
+    html = """<article><section class="ltx_section"><h2 class="ltx_title">1 Results</h2>
+    <figure class="ltx_table"><table class="ltx_tabular">
+    <thead class="ltx_thead"><tr class="ltx_tr"><th class="ltx_td">Method</th><th class="ltx_td">DL19</th></tr>
+    <tr class="ltx_tr"><th class="ltx_td"></th><th class="ltx_td">mAP</th></tr></thead>
+    <tbody><tr class="ltx_tr"><td class="ltx_td">BM25</td><td class="ltx_td">30.13</td></tr></tbody></table>
+    <figcaption class="ltx_caption">Table 2: Scores.</figcaption></figure></section></article>"""
+    [section] = extract_sections(html, "x")
+    assert section.paragraphs == ["Table 2: Scores. Method | DL19 / | mAP; BM25 | 30.13"]
