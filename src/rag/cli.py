@@ -11,6 +11,8 @@ from rag import corpus, ingest
 from rag.bm25 import BM25
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
+from rag.evaluate import evaluate, save_run, select_questions, to_markdown
+from rag.models import Chunk, Question
 from rag.questions import load_questions
 from rag.rerank import Reranker
 from rag.retrieval import Retriever, Variant
@@ -19,6 +21,7 @@ from rag.store import Store
 PAPERS = Path("corpus/papers.yaml")
 HTML_CACHE = Path("data/html")
 QUESTIONS = Path("eval/questions.yaml")
+RUNS = Path("eval/runs")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,6 +59,19 @@ def main(argv: list[str] | None = None) -> int:
     search.add_argument("--top", type=int, default=5)
     search.set_defaults(run=_search)
 
+    measure = commands.add_parser("evaluate", help="measure every variant on the questions")
+    measure.add_argument("--papers", type=Path, default=PAPERS)
+    measure.add_argument("--cache", type=Path, default=HTML_CACHE)
+    measure.add_argument("--questions", type=Path, default=QUESTIONS)
+    measure.add_argument("--out", type=Path, default=RUNS)
+    measure.add_argument("--split", choices=("dev", "test"), default="dev")
+    measure.add_argument("--final", action="store_true", help="allow the reserved test questions")
+    measure.add_argument("--variants", nargs="+", choices=get_args(Variant), default=get_args(Variant))
+    measure.add_argument("--k1", type=float, default=1.2)
+    measure.add_argument("--b", type=float, default=0.75)
+    measure.add_argument("--rrf-k", type=int, default=60)
+    measure.set_defaults(run=_evaluate)
+
     args = parser.parse_args(argv)
     try:
         args.run(args)
@@ -86,6 +102,14 @@ def _download(args: argparse.Namespace) -> None:
 
 
 def _check_questions(args: argparse.Namespace) -> None:
+    questions = _questions(args)
+    splits = Counter(question.split for question in questions)
+    pending = sum(not question.reviewed for question in questions)
+    counts = ", ".join(f"{split} {splits[split]}" for split in ("dev", "test", "unanswerable"))
+    print(f"{counts}, pending review {pending}")
+
+
+def _questions(args: argparse.Namespace) -> list[Question]:
     paper_text = {
         paper.arxiv_id: "\n".join(
             text
@@ -94,11 +118,7 @@ def _check_questions(args: argparse.Namespace) -> None:
         )
         for paper in corpus.load_papers(args.papers)
     }
-    questions = load_questions(args.questions, paper_text)
-    splits = Counter(question.split for question in questions)
-    pending = sum(not question.reviewed for question in questions)
-    counts = ", ".join(f"{split} {splits[split]}" for split in ("dev", "test", "unanswerable"))
-    print(f"{counts}, pending review {pending}")
+    return load_questions(args.questions, paper_text)
 
 
 def _index(args: argparse.Namespace) -> None:
@@ -121,9 +141,7 @@ def _index(args: argparse.Namespace) -> None:
 
 def _search(args: argparse.Namespace) -> None:
     with Store() as store:
-        chunks = store.all_chunks()
-        if not chunks:
-            raise RuntimeError("the index is empty. Run: rag index")
+        chunks = _indexed_chunks(store)
         reranker = Reranker() if args.variant == "hybrid_rerank" else None
         retriever = Retriever(Embedder(), store, BM25(chunks), chunks, reranker)
         result = retriever.search(args.question, args.variant)
@@ -132,6 +150,36 @@ def _search(args: argparse.Namespace) -> None:
         chunk = by_id[hit.chunk_id]
         print(f"{rank}. {chunk.id}  {chunk.section}\n   {' '.join(chunk.text.split())[:220]}\n")
     print("  ".join(f"{stage} {ms:.0f} ms" for stage, ms in result.timings_ms.items()))
+
+
+def _evaluate(args: argparse.Namespace) -> None:
+    questions = select_questions(_questions(args), args.split, args.final)
+    with Store() as store:
+        chunks = _indexed_chunks(store)
+        embedder = Embedder()
+        reranker = Reranker() if "hybrid_rerank" in args.variants else None
+        bm25 = BM25(chunks, args.k1, args.b)
+        retriever = Retriever(embedder, store, bm25, chunks, reranker, args.rrf_k)
+        config = {
+            "split": args.split,
+            "questions": len(questions),
+            "chunks": len(chunks),
+            "embedding_model": embedder.model_name,
+            "reranking_model": reranker.model_name if reranker else None,
+            "k1": args.k1,
+            "b": args.b,
+            "rrf_k": args.rrf_k,
+        }
+        run = evaluate(questions, retriever, retriever.texts, list(args.variants), config)
+    print(to_markdown(run))
+    print(f"\n{len(questions)} {args.split} questions, saved to {save_run(run, args.out)}")
+
+
+def _indexed_chunks(store: Store) -> list[Chunk]:
+    chunks = store.all_chunks()
+    if not chunks:
+        raise RuntimeError("the index is empty. Run: rag index")
+    return chunks
 
 
 if __name__ == "__main__":

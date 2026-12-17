@@ -1,7 +1,9 @@
+import pytest
 import yaml
 
 from rag import cli, ingest
 from rag.cli import main
+from rag.evaluate import load_run
 from rag.models import Hit
 from tests_support import ARTICLE, paper_entry
 
@@ -35,6 +37,8 @@ def test_check_questions_counts_groups_and_pending_reviews(tmp_path, monkeypatch
 
 
 class FakeEmbedder:
+    model_name = "fake-embedder"
+
     def count_tokens(self, text):
         return len(text.split())
 
@@ -86,3 +90,46 @@ def test_search_before_indexing_says_what_to_run(monkeypatch, capsys):
     monkeypatch.setattr(MemoryStore, "chunks", [])
     assert main(["search", "passages"]) == 1
     assert "rag index" in capsys.readouterr().err
+
+
+class FakeReranker:
+    model_name = "fake-reranker"
+
+    def rerank(self, query, hits, texts):
+        return hits
+
+
+@pytest.fixture
+def indexed(tmp_path, monkeypatch):
+    """A one-paper corpus, indexed, with one reviewed question per split."""
+    papers = tmp_path / "papers.yaml"
+    papers.write_text(yaml.safe_dump([paper_entry("2401.00001")]))
+    quote = "reranking improves the precision of the top results"
+    page = ARTICLE.replace("Retrieval → finds passages", quote)
+    monkeypatch.setattr(ingest, "_get", lambda url: page)
+    monkeypatch.setattr(cli, "Embedder", FakeEmbedder)
+    monkeypatch.setattr(cli, "Store", MemoryStore)
+    monkeypatch.setattr(cli, "Reranker", FakeReranker)
+    text = {"es": "¿Qué mejora reranking?", "en": "What does reranking improve?"}
+    evidence = [{"paper_id": "2401.00001", "quote": quote}]
+    base = {"kind": "concept", "text": text, "evidence": evidence, "reviewed": True}
+    questions = tmp_path / "questions.yaml"
+    questions.write_text(yaml.safe_dump([{"id": s, "split": s, **base} for s in ("dev", "test")]))
+    shared = ["--papers", str(papers), "--cache", str(tmp_path)]
+    assert main(["index", *shared]) == 0
+    return [*shared, "--questions", str(questions), "--out", str(tmp_path / "runs")]
+
+
+def test_evaluate_prints_the_table_and_saves_the_run(indexed, tmp_path, capsys):
+    assert main(["evaluate", *indexed, "--k1", "0.9"]) == 0
+    assert "| hybrid_rerank | en | 1.00 [1.00, 1.00]" in capsys.readouterr().out
+    [saved] = (tmp_path / "runs").glob("*.json")
+    run = load_run(saved)
+    assert run.config["k1"] == 0.9 and run.config["split"] == "dev"
+    assert {r.question_id for r in run.records} == {"dev"}
+
+
+def test_evaluate_refuses_the_test_split_without_final(indexed, tmp_path, capsys):
+    assert main(["evaluate", *indexed, "--split", "test"]) == 1
+    assert "--final" in capsys.readouterr().err
+    assert not (tmp_path / "runs").exists()

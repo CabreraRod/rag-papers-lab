@@ -121,3 +121,122 @@
     - paper_id: "2407.01219"
       quote: Sentence-level Chunking balances preserving text semantics with simplicity and efficiency
   reviewed: true
+- id: q11
+  kind: concept
+  split: dev
+  text:
+    es: ¿Cuál es el tamaño de chunk ideal para un RAG?
+    en: What is the ideal chunk size for a RAG system?
+  evidence:
+  - paper_id: '2407.13193'
+    quote: there is no golden rule for determining the chunking size, and it depends on the specific RAG scenarios
+  reviewed: false
+- id: q12
+  kind: exact
+  split: dev
+  text:
+    es: ¿Para qué agrega E5 los prefijos “query:” y “passage:” a los textos?
+    en: Why does E5 add the “query:” and “passage:” prefixes to its inputs?
+  evidence:
+  - paper_id: '2212.03533'
+    quote: We use a shared encoder for all input texts and break the symmetry by adding two prefix identifiers
+    alternatives:
+    - paper_id: '2212.03533'
+      quote: Such an asymmetric design turns out to be important for some retrieval tasks where there exist paraphrases of the query in the target corpus
+  reviewed: false
+- id: q13
+  kind: concept
+  split: dev
+  text:
+    es: Cuando un asistente legal inventa una respuesta, ¿la culpa es siempre del modelo de lenguaje?
+    en: When a legal assistant makes up an answer, is the language model always to blame?
+  evidence:
+  - paper_id: '2603.01710'
+    quote: many errors attributed to hallucinations in legal RAG systems are in fact triggered by retrieval failures
+  reviewed: false
+- id: q14
+  kind: concept
+  split: dev
+  text:
+    es: ¿Qué problemas aparecen cuando la respuesta está repartida entre varios fragmentos de un documento?
+    en: What goes wrong when an answer is spread over several fragments of a document?
+  evidence:
+  - paper_id: '2510.13329'
+    quote: introduces challenges when a correct retrieval would require inference across passages, such as resolving coreference, disambiguating entities
+  reviewed: false
+- id: q15
+  kind: exact
+  split: dev
+  text:
+    es: ¿Qué mide Chunk Coverage?
+    en: What does Chunk Coverage measure?
+  evidence:
+  - paper_id: '2607.18155'
+    quote: CC measures the fraction of corpus chunks that are retrieved at least once across a test suite
+  reviewed: false
+- id: q16
+  kind: exact
+  split: dev
+  text:
+    es: ¿Qué se puede configurar en DataMorgana al generar preguntas de prueba?
+    en: What can be configured in DataMorgana when generating test questions?
+  evidence:
+  - paper_id: '2501.12789'
+    quote: DataMorgana enables detailed configurations of user and question categories and provides control over their distribution within the benchmark
+    alternatives:
+    - paper_id: '2501.12789'
+      quote: The configuration stage allows for the definition of detailed categorizations and associated categories for both questions and end-users
+  reviewed: false
+- id: q17
+  kind: concept
+  split: dev
+  text:
+    es: Si dos papers tienen embeddings parecidos, ¿podemos asumir que investigan lo mismo?
+    en: If two papers have similar embeddings, can we assume they study the same problem?
+  evidence:
+  - paper_id: '2605.07158'
+    quote: only 15–21% of top-10 neighbors share the query’s research agenda
+    alternatives:
+    - paper_id: '2605.07158'
+      quote: In absolute terms, 8 of every 10 retrieved papers are off-agenda
+  reviewed: false
+- id: q18
+  kind: exact
+  split: dev
+  text:
+    es: ¿Cómo se generan los datos de entrenamiento FRet de Gecko?
+    en: How is Gecko's FRet training data generated?
+  evidence:
+  - paper_id: '2403.20327'
+    quote: FRet first utilizes LLMs to generate a relevant task and a query for the passage
+    alternatives:
+    - paper_id: '2403.20327'
+      quote: generating synthetic data for training multi-task text embedding models, leveraging the power of LLMs through a two-step distillation process
+  reviewed: false
+- id: q19
+  kind: comparison
+  split: dev
+  text:
+    es: ¿En qué se diferencian DrBoost y CL-DRD al entrenar modelos de búsqueda densa?
+    en: How do DrBoost and CL-DRD differ in the way they train dense retrieval models?
+  evidence:
+  - paper_id: '2112.07771'
+    quote: each component model is learned sequentially and specialized by focusing only on retrieval mistakes made by the current ensemble
+  - paper_id: '2204.13679'
+    quote: controls the difficulty level of training data produced by the re-ranking (teacher) model
+  reviewed: false
+- id: q20
+  kind: comparison
+  split: dev
+  text:
+    es: ¿Qué encontraron StratRAG y SciRet al comparar la búsqueda híbrida con BM25 y con embeddings por separado?
+    en: What did StratRAG and SciRet find when comparing hybrid retrieval with BM25 and embeddings on their own?
+  evidence:
+  - paper_id: '2604.22757'
+    quote: Hybrid retrieval achieves the best overall performance (Recall@2 = 0.70, MRR = 0.93)
+  - paper_id: '2608.03860'
+    quote: hybrid retrieval is more robust than either sparse-only or dense-only retrieval in our setting
+    alternatives:
+    - paper_id: '2608.03860'
+      quote: BM25+BGE-M3 fusion is more robust than either component alone in our setting
+  reviewed: false

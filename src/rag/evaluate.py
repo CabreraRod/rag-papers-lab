@@ -1,0 +1,127 @@
+"""Run every retrieval variant over the questions and summarise the results."""
+
+import json
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from statistics import fmean, median
+from typing import Protocol
+
+from rag.metrics import bootstrap_ci, covered, mrr_at, ndcg_at, recall_at
+from rag.models import Question, Split
+from rag.questions import LANGUAGES
+from rag.retrieval import SearchResult, Variant
+
+METRICS = {
+    "recall_5": "Recall@5",
+    "recall_20": "Recall@20",
+    "mrr_10": "MRR@10",
+    "ndcg_10": "nDCG@10",
+}
+
+
+@dataclass(frozen=True)
+class Record:
+    question_id: str
+    language: str
+    variant: str
+    chunk_ids: list[str]
+    recall_5: float
+    recall_20: float
+    mrr_10: float
+    ndcg_10: float
+    timings_ms: dict[str, float]
+
+
+@dataclass(frozen=True)
+class Run:
+    created_at: str
+    config: dict[str, object]
+    records: list[Record]
+
+
+class Searcher(Protocol):
+    def search(self, query: str, variant: Variant) -> SearchResult: ...
+
+
+def select_questions(questions: list[Question], split: Split, final: bool) -> list[Question]:
+    if split == "test" and not final:
+        raise ValueError("the test questions are reserved for the final result; add --final to use them")
+    selected = [q for q in questions if q.split == split and q.reviewed and q.evidence]
+    if not selected:
+        raise ValueError(f"there are no reviewed questions with evidence in {split!r}")
+    return selected
+
+
+def evaluate(
+    questions: list[Question],
+    retriever: Searcher,
+    texts: dict[str, str],
+    variants: list[Variant],
+    config: dict[str, object],
+) -> Run:
+    records = []
+    for variant in variants:
+        retriever.search("warm up", variant)  # the first call pays for loading and caches
+        for question in questions:
+            for language in LANGUAGES:
+                result = retriever.search(question.text[language], variant)
+                records.append(_score(question, language, variant, result, texts))
+    return Run(datetime.now(UTC).isoformat(timespec="milliseconds"), config, records)
+
+
+def _score(
+    question: Question, language: str, variant: str, result: SearchResult, texts: dict[str, str]
+) -> Record:
+    ranked = [texts[hit.chunk_id] for hit in result.hits]
+    evidence = [item.quotes for item in question.evidence]
+    found, total = covered(ranked, evidence), len(evidence)
+    return Record(
+        question_id=question.id,
+        language=language,
+        variant=variant,
+        chunk_ids=[hit.chunk_id for hit in result.hits],
+        recall_5=recall_at(found, total, 5),
+        recall_20=recall_at(found, total, 20),
+        mrr_10=mrr_at(ranked, evidence, 10),
+        ndcg_10=ndcg_at(found, total, 10),
+        timings_ms=result.timings_ms,
+    )
+
+
+def to_markdown(run: Run) -> str:
+    """One row per variant and language: mean [95% interval], then latency."""
+    lines = [
+        "| Variant | Language | " + " | ".join(METRICS.values()) + " | Median ms | p95 ms |",
+        "|---" * (len(METRICS) + 4) + "|",
+    ]
+    groups = dict.fromkeys((r.variant, r.language) for r in run.records)
+    for variant, language in groups:
+        rows = [r for r in run.records if (r.variant, r.language) == (variant, language)]
+        scores = [_interval(rows, lambda r, name=name: getattr(r, name)) for name in METRICS]
+        times = sorted(r.timings_ms["total"] for r in rows)
+        p95 = times[min(len(times) - 1, int(0.95 * len(times)))]
+        cells = [variant, language, *scores, f"{median(times):.0f}", f"{p95:.0f}"]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def _interval(rows: list[Record], value: Callable[[Record], float]) -> str:
+    values = [value(row) for row in rows]
+    low, high = bootstrap_ci(values)
+    return f"{fmean(values):.2f} [{low:.2f}, {high:.2f}]"
+
+
+def save_run(run: Run, directory: Path) -> Path:
+    name = run.created_at.replace(":", "").replace("+0000", "Z")
+    path = Path(directory) / f"{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(asdict(run), ensure_ascii=False, indent=1)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
+def load_run(path: Path) -> Run:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return Run(data["created_at"], data["config"], [Record(**r) for r in data["records"]])
