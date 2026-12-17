@@ -9,7 +9,7 @@
   evidence:
     - paper_id: "2605.08838"
       quote: many benchmark datasets, designed to test RAG performance, comprise many questions that can already be answered from an LLM's parametric memory
-  reviewed: false
+  reviewed: true
 - id: q02
   kind: concept
   split: dev
@@ -24,7 +24,7 @@
           quote: computationally expensive methods rarely provide consistent gains over simpler baselines
         - paper_id: "2608.16586"
           quote: Simple methods are strong defaults, while more expensive strategies should be justified by measured gains
-  reviewed: false
+  reviewed: true
 - id: q03
   kind: concept
   split: dev
@@ -37,7 +37,7 @@
       alternatives:
         - paper_id: "2608.03860"
           quote: standard RAG components should be tested carefully in scientific QA rather than assumed to transfer from web search settings
-  reviewed: false
+  reviewed: true
 - id: q04
   kind: concept
   split: dev
@@ -47,7 +47,7 @@
   evidence:
     - paper_id: "2309.15217"
       quote: We therefore focus on metrics that are fully self-contained and reference-free. We focus in particular three quality aspects
-  reviewed: false
+  reviewed: true
 - id: q05
   kind: exact
   split: dev
@@ -60,7 +60,7 @@
       alternatives:
         - paper_id: "2404.13781"
           quote: eRAG leverages the per-document performance of the LLM on the downstream task to generate relevance labels
-  reviewed: false
+  reviewed: true
 - id: q06
   kind: exact
   split: dev
@@ -70,7 +70,7 @@
   evidence:
     - paper_id: "2609.01617"
       quote: The smoothing constant k=60 prevents very high-ranked items from dominating the fused score entirely
-  reviewed: false
+  reviewed: true
 - id: q07
   kind: concept
   split: dev
@@ -80,7 +80,7 @@
   evidence:
     - paper_id: "2407.01219"
       quote: Small-sized blocks are used to match queries, and larger blocks that include the small ones along with contextual information are returned
-  reviewed: false
+  reviewed: true
 - id: q08
   kind: exact
   split: dev
@@ -90,7 +90,7 @@
   evidence:
     - paper_id: "2505.19284"
       quote: InferenceInvocation objects, which store details of individual model inferences
-  reviewed: false
+  reviewed: true
 - id: q09
   kind: comparison
   split: dev
@@ -108,7 +108,7 @@
       alternatives:
         - paper_id: "2509.13930"
           quote: models preferentially cite English documents when queries are in English, with this bias stronger for lower-resource languages
-  reviewed: false
+  reviewed: true
 - id: q10
   kind: comparison
   split: dev
@@ -120,4 +120,4 @@
       quote: Token-level Chunking is straightforward but may split sentences, affecting retrieval quality
     - paper_id: "2407.01219"
       quote: Sentence-level Chunking balances preserving text semantics with simplicity and efficiency
-  reviewed: false
+  reviewed: true
