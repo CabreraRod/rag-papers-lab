@@ -11,7 +11,7 @@ from rag.corpus import REQUEST_DELAY_SECONDS, USER_AGENT
 from rag.models import Paper, Section
 
 SKIPPED_SECTIONS = {"ltx_bibliography", "ltx_appendix", "ltx_acknowledgements"}
-NOISE = ".ltx_note, .ltx_ERROR, .ltx_listing_data, script, style"
+NOISE = ".ltx_note, .ltx_nodisplay, .ltx_ERROR, .ltx_listing_data, script, style"
 BLOCKS = ["p", "li", "div", "figcaption", "dt", "dd"]
 
 

@@ -71,3 +71,10 @@ def test_table_starts_with_caption_and_joins_its_header_rows():
     <figcaption class="ltx_caption">Table 2: Scores.</figcaption></figure></section></article>"""
     [section] = extract_sections(html, "x")
     assert section.paragraphs == ["Table 2: Scores. Method | DL19 / | mAP; BM25 | 30.13"]
+
+
+def test_hidden_descriptions_do_not_repeat_the_caption():
+    html = """<article><section class="ltx_section"><h2 class="ltx_title">1 Results</h2>
+    <figure><figcaption class="ltx_caption">Figure 4. Speed.<span class="ltx_acm_description ltx_nodisplay">Speed.</span>
+    </figcaption></figure></section></article>"""
+    assert extract_sections(html, "x")[0].paragraphs == ["Figure 4. Speed."]
