@@ -120,6 +120,9 @@ Los dos primeros son multilingües y chicos. Si la demora lo permite, se compara
 2. Solo embeddings
 3. Híbrida
 4. Híbrida con re-ranking
+5. Embeddings con re-ranking
+
+La variante 5 se agregó el 2026-12-17, con aprobación del autor y antes de usar las preguntas finales. Muestra si las palabras clave aportan algo cuando ya hay re-ranking.
 
 La variante 1 es un agregado **[propuesta]**: sin ella no se sabe qué aporta cada mitad de la híbrida.
 

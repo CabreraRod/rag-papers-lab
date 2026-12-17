@@ -1,4 +1,4 @@
-"""The four retrieval variants compared in the evaluation."""
+"""The retrieval variants compared in the evaluation."""
 
 import time
 from collections import defaultdict
@@ -12,7 +12,8 @@ import numpy as np
 from rag.bm25 import BM25
 from rag.models import Chunk, Hit
 
-Variant = Literal["bm25", "dense", "hybrid", "hybrid_rerank"]
+Variant = Literal["bm25", "dense", "hybrid", "dense_rerank", "hybrid_rerank"]
+RERANKED = {"dense_rerank": "dense", "hybrid_rerank": "hybrid"}
 CANDIDATES = 20
 
 
@@ -66,8 +67,8 @@ class Retriever:
             raise ValueError("the question is empty")
         if variant not in get_args(Variant):
             raise ValueError(f"unknown variant {variant!r}; use one of {get_args(Variant)}")
-        if variant == "hybrid_rerank" and self.reranker is None:
-            raise ValueError("hybrid_rerank needs a reranker")
+        if variant in RERANKED and self.reranker is None:
+            raise ValueError(f"{variant} needs a reranker")
 
         timings: dict[str, float] = {}
         with _timed(timings, "total"):
@@ -75,17 +76,17 @@ class Retriever:
         return SearchResult(hits, timings)
 
     def _run(self, query: str, variant: Variant, timings: dict[str, float]) -> list[Hit]:
+        if variant in RERANKED:
+            hits = self._run(query, RERANKED[variant], timings)
+            with _timed(timings, "rerank"):
+                return self.reranker.rerank(query, hits, self.texts)
         if variant == "bm25":
             return self._keyword(query, timings)
         if variant == "dense":
             return self._dense(query, timings)
         rankings = [self._dense(query, timings), self._keyword(query, timings)]
         with _timed(timings, "fusion"):
-            hits = rrf(rankings, self.rrf_k)
-        if variant == "hybrid_rerank":
-            with _timed(timings, "rerank"):
-                hits = self.reranker.rerank(query, hits, self.texts)
-        return hits
+            return rrf(rankings, self.rrf_k)
 
     def _keyword(self, query: str, timings: dict[str, float]) -> list[Hit]:
         with _timed(timings, "bm25"):

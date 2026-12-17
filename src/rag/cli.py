@@ -15,7 +15,7 @@ from rag.evaluate import differences, evaluate, save_run, select_questions, to_m
 from rag.models import Chunk, Question
 from rag.questions import load_questions
 from rag.rerank import Reranker
-from rag.retrieval import Retriever, Variant
+from rag.retrieval import RERANKED, Retriever, Variant
 from rag.store import Store
 
 PAPERS = Path("corpus/papers.yaml")
@@ -142,7 +142,7 @@ def _index(args: argparse.Namespace) -> None:
 def _search(args: argparse.Namespace) -> None:
     with Store() as store:
         chunks = _indexed_chunks(store)
-        reranker = Reranker() if args.variant == "hybrid_rerank" else None
+        reranker = Reranker() if args.variant in RERANKED else None
         retriever = Retriever(Embedder(), store, BM25(chunks), chunks, reranker)
         result = retriever.search(args.question, args.variant)
     by_id = {chunk.id: chunk for chunk in chunks}
@@ -157,7 +157,7 @@ def _evaluate(args: argparse.Namespace) -> None:
     with Store() as store:
         chunks = _indexed_chunks(store)
         embedder = Embedder()
-        reranker = Reranker() if "hybrid_rerank" in args.variants else None
+        reranker = Reranker() if RERANKED.keys() & set(args.variants) else None
         bm25 = BM25(chunks, args.k1, args.b)
         retriever = Retriever(embedder, store, bm25, chunks, reranker, args.rrf_k)
         config = {

@@ -45,7 +45,7 @@ def test_rrf_hand_computed():
 
 
 def test_every_variant_returns_20_unique_chunks(retriever):
-    for variant in ("bm25", "dense", "hybrid", "hybrid_rerank"):
+    for variant in ("bm25", "dense", "hybrid", "dense_rerank", "hybrid_rerank"):
         found = ids(retriever.search("retrieval", variant))
         assert len(found) == len(set(found)) == 20
 
@@ -57,6 +57,13 @@ def test_hybrid_mixes_both_rankings(retriever):
 def test_hybrid_rerank_reorders_the_same_chunks(retriever):
     hybrid = ids(retriever.search("retrieval", "hybrid"))
     assert ids(retriever.search("retrieval", "hybrid_rerank")) == hybrid[::-1]
+
+
+def test_dense_rerank_reorders_dense_results_without_keywords(retriever):
+    dense = ids(retriever.search("retrieval", "dense"))
+    result = retriever.search("retrieval", "dense_rerank")
+    assert ids(result) == dense[::-1]
+    assert set(result.timings_ms) == {"embed", "dense", "rerank", "total"}
 
 
 def test_bm25_variant_does_not_call_the_embedder(retriever):
@@ -83,7 +90,8 @@ def test_unknown_variant_is_rejected(retriever):
         retriever.search("retrieval", "magic")
 
 
-def test_rerank_without_a_reranker_explains_what_is_missing():
+@pytest.mark.parametrize("variant", ["dense_rerank", "hybrid_rerank"])
+def test_rerank_without_a_reranker_explains_what_is_missing(variant):
     retriever = Retriever(FakeEmbedder(), FakeStore(), BM25(CHUNKS), CHUNKS)
     with pytest.raises(ValueError, match="reranker"):
-        retriever.search("retrieval", "hybrid_rerank")
+        retriever.search("retrieval", variant)
