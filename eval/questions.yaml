@@ -299,7 +299,7 @@
     alternatives:
     - paper_id: '2605.19806'
       quote: the strongest Recall@10 is achieved by methods that preserve the statutory structure of the BGB
-  reviewed: false
+  reviewed: true
 - id: q22
   kind: concept
   split: test
@@ -309,7 +309,7 @@
   evidence:
   - paper_id: '2605.20683'
     quote: early-layer compression (layer 2-4) significantly harms ranking quality, suggesting that initial layers encode critical matching signals
-  reviewed: false
+  reviewed: true
 - id: q23
   kind: concept
   split: test
@@ -319,7 +319,7 @@
   evidence:
   - paper_id: '2610.15837'
     quote: Reranking occasionally amplified dense retrieval errors when the correct scientific publication was absent from the initial top-k candidate pool
-  reviewed: false
+  reviewed: true
 - id: q24
   kind: concept
   split: test
@@ -329,7 +329,7 @@
   evidence:
   - paper_id: '2409.13385'
     quote: By embedding both the documents and the query, it selectively returns only those documents that exhibit sufficiently similar embeddings to the query
-  reviewed: false
+  reviewed: true
 - id: q25
   kind: concept
   split: test
@@ -339,7 +339,7 @@
   evidence:
   - paper_id: '2503.16161'
     quote: quantized Llama3 70B and Gemma2 9B perform similarly to the enterprise LLM evaluators
-  reviewed: false
+  reviewed: true
 - id: q26
   kind: exact
   split: test
@@ -349,7 +349,7 @@
   evidence:
   - paper_id: '2407.01219'
     quote: The results indicate that an \alpha value of 0.3 yields the best performance
-  reviewed: false
+  reviewed: true
 - id: q27
   kind: exact
   split: test
@@ -362,7 +362,7 @@
     alternatives:
     - paper_id: '2605.14488'
       quote: Calculating an entailment score for each factual statement based on the chunks of the documents most relevant for it
-  reviewed: false
+  reviewed: true
 - id: q28
   kind: exact
   split: test
@@ -372,7 +372,7 @@
   evidence:
   - paper_id: '2610.40454'
     quote: supports generation, general decisions and reranking, with approximately 0.1 GiB of additional memory per decision skill
-  reviewed: false
+  reviewed: true
 - id: q29
   kind: comparison
   split: test
@@ -390,7 +390,7 @@
     alternatives:
     - paper_id: '2607.11933'
       quote: adapting LLaMA 3 8B as a drop-in reranker in RAG pipelines, using LoRA adapters and 4-bit quantization
-  reviewed: false
+  reviewed: true
 - id: q30
   kind: comparison
   split: test
@@ -402,4 +402,4 @@
     quote: an advanced RAG pipeline that incorporates a relevance check and query refinement
   - paper_id: '2608.01468'
     quote: conditional weak-question recovery strategy that applies semantic expansion, relationship-aware augmentation, and selective result merging
-  reviewed: false
+  reviewed: true
