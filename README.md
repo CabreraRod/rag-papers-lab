@@ -27,6 +27,8 @@ flowchart LR
     B --> C["Short<br/>chunks"]
     C --> D["Embeddings"]
     D --> E[("Postgres +<br/>pgvector")]
+    E ~~~ space["&nbsp;<br/>&nbsp;"]
+    style space fill:none,stroke:none
 ```
 
 **Search**, for every question (the dotted step comes next):
@@ -40,6 +42,8 @@ flowchart LR
     F --> R["Cross-encoder<br/>re-ranking"]
     R --> P["Ranked<br/>passages"]
     P -.-> L["Answer with<br/>citations"]
+    L ~~~ space["&nbsp;<br/>&nbsp;"]
+    style space fill:none,stroke:none
 ```
 
 1. **Chunks.** Each paper is split by section into short passages. A split table
