@@ -412,7 +412,7 @@
   evidence:
   - paper_id: '2112.07771'
     quote: High-dimensional embeddings suffer under IVF due the the curse of dimensionality, thus compact embeddings are important
-  reviewed: false
+  reviewed: true
 - id: q32
   kind: concept
   split: test
@@ -422,7 +422,7 @@
   evidence:
   - paper_id: '2112.07771'
     quote: boosting is not especially useful for cross-domain transfer, and should be combined with other methods
-  reviewed: false
+  reviewed: true
 - id: q33
   kind: exact
   split: test
@@ -435,7 +435,7 @@
     alternatives:
     - paper_id: '2212.03533'
       quote: a model is first trained on the 1.3B noisy text pairs, and then used to rank each pair against a pool of 1 million random passages
-  reviewed: false
+  reviewed: true
 - id: q34
   kind: exact
   split: test
@@ -445,7 +445,7 @@
   evidence:
   - paper_id: '2309.15217'
     quote: For faithfulness and context relevance, the two annotators agreed in around 95% of cases
-  reviewed: false
+  reviewed: true
 - id: q35
   kind: concept
   split: test
@@ -455,7 +455,7 @@
   evidence:
   - paper_id: '2407.13193'
     quote: The key challenge of indexing is making a good trade-off between search quality and search efficiency
-  reviewed: false
+  reviewed: true
 - id: q36
   kind: concept
   split: test
@@ -465,7 +465,7 @@
   evidence:
   - paper_id: '2407.13193'
     quote: a RAG generator must not only be fluent, but also (i) consume longer and noisier contexts
-  reviewed: false
+  reviewed: true
 - id: q37
   kind: exact
   split: test
@@ -478,7 +478,7 @@
     alternatives:
     - paper_id: '2409.13385'
       quote: 'the authors train two types of compressors: 1. Extractive Compressor'
-  reviewed: false
+  reviewed: true
 - id: q38
   kind: concept
   split: test
@@ -488,7 +488,7 @@
   evidence:
   - paper_id: '2602.16974'
     quote: proposition-based segmentation decomposing text into atomic facts, producing very small chunks that lose the topical (contextual) information
-  reviewed: false
+  reviewed: true
 - id: q39
   kind: concept
   split: test
@@ -498,7 +498,7 @@
   evidence:
   - paper_id: '2608.03860'
     quote: Small-scale experiments should therefore be treated as development checks rather than final evidence
-  reviewed: false
+  reviewed: true
 - id: q40
   kind: concept
   split: test
@@ -508,7 +508,7 @@
   evidence:
   - paper_id: '2607.27523'
     quote: the hierarchical reranking architecture, while improving precision, introduces additional computational overhead compared to single-stage rerankers
-  reviewed: false
+  reviewed: true
 - id: q41
   kind: exact
   split: test
@@ -521,7 +521,7 @@
     alternatives:
     - paper_id: '2604.22757'
       quote: a pool of 15 candidate documents containing exactly 2 gold documents and 13 topically related distractors
-  reviewed: false
+  reviewed: true
 - id: q42
   kind: exact
   split: test
@@ -531,7 +531,7 @@
   evidence:
   - paper_id: '2505.19284'
     quote: is the default retrieval method, retrieving the top 100 most relevant documents per query
-  reviewed: false
+  reviewed: true
 - id: q43
   kind: exact
   split: test
@@ -544,7 +544,7 @@
     alternatives:
     - paper_id: '2504.17137'
       quote: the annotators exhibited 95% agreement with the model’s labels, demonstrating a strong alignment with the automatic labeling process
-  reviewed: false
+  reviewed: true
 - id: q44
   kind: exact
   split: test
@@ -554,7 +554,7 @@
   evidence:
   - paper_id: '2504.16121'
     quote: Maximum Marginal Relevance (MMR) is utilized as the retrieval strategy to ensure that the retrieved results are both relevant and diverse
-  reviewed: false
+  reviewed: true
 - id: q45
   kind: concept
   split: test
@@ -564,7 +564,7 @@
   evidence:
   - paper_id: '2605.08838'
     quote: reasoning difficulty is governed by graph structure, and validates the necessity of the reasoning graph check
-  reviewed: false
+  reviewed: true
 - id: q46
   kind: concept
   split: test
@@ -574,7 +574,7 @@
   evidence:
   - paper_id: '2605.19806'
     quote: integrating retrieval processes increases latency, negatively impacting the online user experience
-  reviewed: false
+  reviewed: true
 - id: q47
   kind: concept
   split: test
@@ -584,7 +584,7 @@
   evidence:
   - paper_id: '2607.11933'
     quote: instruction-tuned LLMs have richer world-knowledge representations than encoder-only cross-encoders
-  reviewed: false
+  reviewed: true
 - id: q48
   kind: comparison
   split: test
@@ -596,7 +596,7 @@
     quote: fine-grained contextual relationships, such as cross-sentence financial dependencies and numerical consistency across tables and text
   - paper_id: '2608.01468'
     quote: heuristic signals, such as title overlap, key phrase matching, and entity-level alignment, are incorporated to further refine ranking
-  reviewed: false
+  reviewed: true
 - id: q49
   kind: comparison
   split: test
@@ -611,7 +611,7 @@
     alternatives:
     - paper_id: '2604.22757'
       quote: a clean, structured retrieval benchmark derived from HotpotQA with verified gold-document indices
-  reviewed: false
+  reviewed: true
 - id: q50
   kind: comparison
   split: test
@@ -631,7 +631,7 @@
       quote: generating synthetic data for training multi-task text embedding models, leveraging the power of LLMs through a two-step distillation process
     - paper_id: '2403.20327'
       quote: queries are generated from LLMs, and their positive and negative passages are mined by LLMs
-  reviewed: false
+  reviewed: true
 - id: u01
   kind: unanswerable
   split: unanswerable
@@ -639,7 +639,7 @@
     es: ¿Cuánto cuesta por mes usar Pinecone?
     en: How much does Pinecone cost per month?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u02
   kind: unanswerable
   split: unanswerable
@@ -647,7 +647,7 @@
     es: ¿Qué modelo de embeddings usa NotebookLM?
     en: Which embedding model does NotebookLM use?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u03
   kind: unanswerable
   split: unanswerable
@@ -655,7 +655,7 @@
     es: ¿Cómo se crea un índice HNSW con pgvector en PostgreSQL?
     en: How do you create an HNSW index with pgvector in PostgreSQL?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u04
   kind: unanswerable
   split: unanswerable
@@ -663,7 +663,7 @@
     es: ¿Qué obligaciones impone la ley europea de IA a los sistemas RAG?
     en: What obligations does the EU AI Act place on RAG systems?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u05
   kind: unanswerable
   split: unanswerable
@@ -671,7 +671,7 @@
     es: ¿Cuánta energía consumió el entrenamiento de E5?
     en: How much energy did training E5 consume?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u06
   kind: unanswerable
   split: unanswerable
@@ -679,7 +679,7 @@
     es: ¿Cuánto gana en promedio alguien que desarrolla sistemas RAG?
     en: What is the average salary of someone who builds RAG systems?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u07
   kind: unanswerable
   split: unanswerable
@@ -687,7 +687,7 @@
     es: ¿Cómo se hace funcionar un RAG dentro de un teléfono?
     en: How do you run a RAG system on a phone?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u08
   kind: unanswerable
   split: unanswerable
@@ -695,7 +695,7 @@
     es: ¿Qué tan bien funcionan los embeddings multilingües en guaraní?
     en: How well do multilingual embeddings work in Guarani?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u09
   kind: unanswerable
   split: unanswerable
@@ -703,7 +703,7 @@
     es: ¿Cuál fue el primer producto comercial que usó RAG y en qué año salió?
     en: What was the first commercial product to use RAG, and what year was it released?
   evidence: []
-  reviewed: false
+  reviewed: true
 - id: u10
   kind: unanswerable
   split: unanswerable
@@ -711,4 +711,4 @@
     es: ¿Qué nDCG@10 obtuvo Glance en TREC DL19?
     en: What nDCG@10 did Glance get on TREC DL19?
   evidence: []
-  reviewed: false
+  reviewed: true
