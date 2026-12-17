@@ -179,6 +179,8 @@ need the models or the database.
 
 ## Papers and licenses
 
+The code is under the [MIT license](LICENSE). The papers keep their own licenses.
+
 Every paper is CC BY or CC BY-SA, checked against arXiv's metadata and credited in
 [corpus/papers.yaml](corpus/papers.yaml). Their full texts are downloaded from arXiv
 and are not stored here; the evaluation files include short quotes.
