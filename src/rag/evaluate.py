@@ -107,6 +107,25 @@ def to_markdown(run: Run) -> str:
     return "\n".join(lines)
 
 
+def differences(run: Run, baseline: str = "dense") -> str:
+    """Mean nDCG@10 change per question, both languages together, with its 95% interval.
+
+    Comparing question by question removes the noise of some being harder than others.
+    """
+    scores: dict[str, dict[str, list[float]]] = {}
+    for r in run.records:
+        scores.setdefault(r.variant, {}).setdefault(r.question_id, []).append(r.ndcg_10)
+    if baseline not in scores:
+        return ""
+    parts = []
+    for variant in scores:
+        if variant != baseline:
+            changes = [fmean(v) - fmean(scores[baseline][q]) for q, v in scores[variant].items()]
+            low, high = bootstrap_ci(changes)
+            parts.append(f"{variant} {fmean(changes):+.2f} [{low:+.2f}, {high:+.2f}]")
+    return f"nDCG@10 against {baseline}: {', '.join(parts)}"
+
+
 def _interval(rows: list[Record], value: Callable[[Record], float]) -> str:
     values = [value(row) for row in rows]
     low, high = bootstrap_ci(values)

@@ -1,6 +1,15 @@
 import pytest
 
-from rag.evaluate import evaluate, load_run, save_run, select_questions, to_markdown
+from rag.evaluate import (
+    Record,
+    Run,
+    differences,
+    evaluate,
+    load_run,
+    save_run,
+    select_questions,
+    to_markdown,
+)
 from rag.models import Evidence, Hit, Question
 from rag.retrieval import SearchResult
 
@@ -79,3 +88,22 @@ def test_table_has_four_variants_times_two_languages():
 def test_saved_run_can_be_read_back_identical(tmp_path):
     original = run()
     assert load_run(save_run(original, tmp_path)) == original
+
+
+def test_differences_are_paired_by_question_across_languages():
+    def record(question_id, language, variant, score):
+        return Record(question_id, language, variant, [], 0.0, 0.0, 0.0, score, {"total": 1.0})
+
+    records = [
+        record("q1", "es", "dense", 0.2), record("q1", "en", "dense", 0.4),
+        record("q1", "es", "hybrid", 0.6), record("q1", "en", "hybrid", 0.6),
+        record("q2", "es", "dense", 0.9), record("q2", "en", "dense", 0.9),
+        record("q2", "es", "hybrid", 0.8), record("q2", "en", "hybrid", 0.8),
+    ]
+    # q1 improves 0.3 on average, q2 drops 0.1: mean +0.10, and the interval spans both
+    line = differences(Run("now", {}, records), baseline="dense")
+    assert line == "nDCG@10 against dense: hybrid +0.10 [-0.10, +0.30]"
+
+
+def test_differences_need_the_baseline():
+    assert differences(Run("now", {}, []), baseline="dense") == ""

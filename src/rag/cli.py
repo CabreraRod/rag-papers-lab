@@ -11,7 +11,7 @@ from rag import corpus, ingest
 from rag.bm25 import BM25
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
-from rag.evaluate import evaluate, save_run, select_questions, to_markdown
+from rag.evaluate import differences, evaluate, save_run, select_questions, to_markdown
 from rag.models import Chunk, Question
 from rag.questions import load_questions
 from rag.rerank import Reranker
@@ -172,6 +172,7 @@ def _evaluate(args: argparse.Namespace) -> None:
         }
         run = evaluate(questions, retriever, retriever.texts, list(args.variants), config)
     print(to_markdown(run))
+    print(f"\n{differences(run)}")
     print(f"\n{len(questions)} {args.split} questions, saved to {save_run(run, args.out)}")
 
 

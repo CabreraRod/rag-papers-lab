@@ -7,8 +7,15 @@
     es: ¿Por qué evaluar un RAG con benchmarks conocidos puede dar resultados engañosos?
     en: Why can testing a RAG system on well-known benchmarks be misleading?
   evidence:
-    - paper_id: "2605.08838"
-      quote: many benchmark datasets, designed to test RAG performance, comprise many questions that can already be answered from an LLM's parametric memory
+  - paper_id: '2605.08838'
+    quote: many benchmark datasets, designed to test RAG performance, comprise many questions that can already be answered from an LLM's parametric memory
+    alternatives:
+    - paper_id: '2605.08838'
+      quote: LLMs can answer even more than half of questions correctly without retrieving any documents
+    - paper_id: '2605.08838'
+      quote: When this separation fails, evaluation signal collapses and performance is dominated by parametric knowledge
+    - paper_id: '2605.08838'
+      quote: a gradual inflation of reported performance that reflects improved memorization rather than improved retrieval
   reviewed: true
 - id: q02
   kind: concept
@@ -17,13 +24,19 @@
     es: ¿Vale la pena pagar el costo de un método de chunking complejo en lugar de uno sencillo?
     en: Is a sophisticated chunking method worth its extra cost compared with a basic one?
   evidence:
-    - paper_id: "2608.16586"
-      quote: computationally expensive methods rarely provide consistent gains over simpler chunking
-      alternatives:
-        - paper_id: "2608.16586"
-          quote: computationally expensive methods rarely provide consistent gains over simpler baselines
-        - paper_id: "2608.16586"
-          quote: Simple methods are strong defaults, while more expensive strategies should be justified by measured gains
+  - paper_id: '2608.16586'
+    quote: computationally expensive methods rarely provide consistent gains over simpler chunking
+    alternatives:
+    - paper_id: '2608.16586'
+      quote: computationally expensive methods rarely provide consistent gains over simpler baselines
+    - paper_id: '2608.16586'
+      quote: Simple methods are strong defaults, while more expensive strategies should be justified by measured gains
+    - paper_id: '2608.16586'
+      quote: The results do not support the hypothesis that more complex chunking methods consistently improve retrieval effectiveness
+    - paper_id: '2608.16586'
+      quote: computationally expensive chunking methods rarely outperform simpler alternatives, with the best-performing strategy differing across evaluation settings
+    - paper_id: '2608.16586'
+      quote: difficult to justify the usage of these methods for large corpora unless their retrieval gains are substantial
   reviewed: true
 - id: q03
   kind: concept
@@ -32,11 +45,13 @@
     es: ¿Por qué un re-ranker entrenado con búsquedas web puede empeorar los resultados en textos científicos?
     en: Why might a re-ranker trained on web searches make results worse for scientific texts?
   evidence:
-    - paper_id: "2608.03860"
-      quote: cross-encoder reranker reduces precision on the scientific corpus, suggesting that domain mismatch can outweigh the benefits of stronger query-passage interaction
-      alternatives:
-        - paper_id: "2608.03860"
-          quote: standard RAG components should be tested carefully in scientific QA rather than assumed to transfer from web search settings
+  - paper_id: '2608.03860'
+    quote: cross-encoder reranker reduces precision on the scientific corpus, suggesting that domain mismatch can outweigh the benefits of stronger query-passage interaction
+    alternatives:
+    - paper_id: '2608.03860'
+      quote: standard RAG components should be tested carefully in scientific QA rather than assumed to transfer from web search settings
+    - paper_id: '2608.03860'
+      quote: The MS MARCO cross-encoder harms ranking on our scientific corpus, suggesting that domain-adapted reranking should be tested before deployment
   reviewed: true
 - id: q04
   kind: concept
@@ -45,8 +60,11 @@
     es: ¿Qué aspectos de calidad mide Ragas cuando no hay respuestas de referencia?
     en: Which quality aspects does Ragas measure when no reference answers are available?
   evidence:
-    - paper_id: "2309.15217"
-      quote: We therefore focus on metrics that are fully self-contained and reference-free. We focus in particular three quality aspects
+  - paper_id: '2309.15217'
+    quote: We therefore focus on metrics that are fully self-contained and reference-free. We focus in particular three quality aspects
+    alternatives:
+    - paper_id: '2309.15217'
+      quote: assess faithfulness (i.e. is the answer grounded in the retrieved context), answer relevance (i.e. does the answer address the question) and context relevance
   reviewed: true
 - id: q05
   kind: exact
@@ -55,11 +73,13 @@
     es: ¿Cómo decide eRAG si un documento recuperado es relevante?
     en: How does eRAG decide whether a retrieved document is relevant?
   evidence:
-    - paper_id: "2404.13781"
-      quote: the downstream performance for each document serves as its relevance label
-      alternatives:
-        - paper_id: "2404.13781"
-          quote: eRAG leverages the per-document performance of the LLM on the downstream task to generate relevance labels
+  - paper_id: '2404.13781'
+    quote: the downstream performance for each document serves as its relevance label
+    alternatives:
+    - paper_id: '2404.13781'
+      quote: eRAG leverages the per-document performance of the LLM on the downstream task to generate relevance labels
+    - paper_id: '2404.13781'
+      quote: we apply the LLM in RAG system on each document in the retrieval result list individually and use the LLM’s output to provide document-level annotations
   reviewed: true
 - id: q06
   kind: exact
@@ -68,8 +88,8 @@
     es: ¿Para qué sirve la constante k=60 en Reciprocal Rank Fusion?
     en: What is the purpose of the constant k=60 in Reciprocal Rank Fusion?
   evidence:
-    - paper_id: "2609.01617"
-      quote: The smoothing constant k=60 prevents very high-ranked items from dominating the fused score entirely
+  - paper_id: '2609.01617'
+    quote: The smoothing constant k=60 prevents very high-ranked items from dominating the fused score entirely
   reviewed: true
 - id: q07
   kind: concept
@@ -78,8 +98,8 @@
     es: ¿En qué consiste la técnica de chunking small-to-big?
     en: How does the small-to-big chunking technique work?
   evidence:
-    - paper_id: "2407.01219"
-      quote: Small-sized blocks are used to match queries, and larger blocks that include the small ones along with contextual information are returned
+  - paper_id: '2407.01219'
+    quote: Small-sized blocks are used to match queries, and larger blocks that include the small ones along with contextual information are returned
   reviewed: true
 - id: q08
   kind: exact
@@ -88,8 +108,11 @@
     es: ¿Qué información guarda un InferenceInvocation en RankLLM?
     en: What information does an InferenceInvocation hold in RankLLM?
   evidence:
-    - paper_id: "2505.19284"
-      quote: InferenceInvocation objects, which store details of individual model inferences
+  - paper_id: '2505.19284'
+    quote: InferenceInvocation objects, which store details of individual model inferences
+    alternatives:
+    - paper_id: '2505.19284'
+      quote: 'class InferenceInvocation: 19 prompt: Any 20 response: str 21 input_token_count: int 22 output_token_count: int'
   reviewed: true
 - id: q09
   kind: comparison
@@ -98,16 +121,18 @@
     es: ¿Qué desventajas tienen los idiomas con pocos recursos, tanto al buscar documentos como al elegir qué fuentes citar?
     en: How are low-resource languages at a disadvantage, both when retrieving documents and when choosing which sources to cite?
   evidence:
-    - paper_id: "2605.24556"
-      quote: The strongest zero-shot multilingual retriever underperforms the strongest monolingual Amharic first-stage retriever
-      alternatives:
-        - paper_id: "2605.24556"
-          quote: zero-shot multilingual retrievers remain substantially below monolingual Amharic retrievers
-    - paper_id: "2509.13930"
-      quote: models preferentially cite English sources when queries are in English, with this bias amplified for lower-resource languages
-      alternatives:
-        - paper_id: "2509.13930"
-          quote: models preferentially cite English documents when queries are in English, with this bias stronger for lower-resource languages
+  - paper_id: '2605.24556'
+    quote: The strongest zero-shot multilingual retriever underperforms the strongest monolingual Amharic first-stage retriever
+    alternatives:
+    - paper_id: '2605.24556'
+      quote: zero-shot multilingual retrievers remain substantially below monolingual Amharic retrievers
+  - paper_id: '2509.13930'
+    quote: models preferentially cite English sources when queries are in English, with this bias amplified for lower-resource languages
+    alternatives:
+    - paper_id: '2509.13930'
+      quote: models preferentially cite English documents when queries are in English, with this bias stronger for lower-resource languages
+    - paper_id: '2509.13930'
+      quote: lower-resource languages exhibit largest accuracy decreases. For example, Swahili shows the greatest drop
   reviewed: true
 - id: q10
   kind: comparison
@@ -116,10 +141,13 @@
     es: ¿Qué diferencia hay entre cortar un texto por cantidad de tokens y cortarlo por oraciones?
     en: What is the difference between splitting text by token count and splitting it by sentences?
   evidence:
-    - paper_id: "2407.01219"
-      quote: Token-level Chunking is straightforward but may split sentences, affecting retrieval quality
-    - paper_id: "2407.01219"
-      quote: Sentence-level Chunking balances preserving text semantics with simplicity and efficiency
+  - paper_id: '2407.01219'
+    quote: Token-level Chunking is straightforward but may split sentences, affecting retrieval quality
+    alternatives:
+    - paper_id: '2608.16586'
+      quote: fixed-sized token windows to split text, optionally with overlap. As this can cause chunk boundaries to occur mid-sentence
+  - paper_id: '2407.01219'
+    quote: Sentence-level Chunking balances preserving text semantics with simplicity and efficiency
   reviewed: true
 - id: q11
   kind: concept
@@ -130,6 +158,9 @@
   evidence:
   - paper_id: '2407.13193'
     quote: there is no golden rule for determining the chunking size, and it depends on the specific RAG scenarios
+    alternatives:
+    - paper_id: '2407.13193'
+      quote: Different tasks benefit from different chunk sizes based on their information granularity
   reviewed: true
 - id: q12
   kind: exact
@@ -153,6 +184,9 @@
   evidence:
   - paper_id: '2603.01710'
     quote: many errors attributed to hallucinations in legal RAG systems are in fact triggered by retrieval failures
+    alternatives:
+    - paper_id: '2603.01710'
+      quote: poor information retrieval can often trigger an increase in legal hallucinations
   reviewed: true
 - id: q14
   kind: concept
@@ -173,6 +207,9 @@
   evidence:
   - paper_id: '2607.18155'
     quote: CC measures the fraction of corpus chunks that are retrieved at least once across a test suite
+    alternatives:
+    - paper_id: '2607.18155'
+      quote: CC measures the proportion of chunks in the corpus that are retrieved at least once across all test executions
   reviewed: true
 - id: q16
   kind: exact
@@ -186,6 +223,10 @@
     alternatives:
     - paper_id: '2501.12789'
       quote: The configuration stage allows for the definition of detailed categorizations and associated categories for both questions and end-users
+    - paper_id: '2501.12789'
+      quote: takes as input a JSON configuration file that abstractly describes, via a semi-structured categorization representation, the expected questions and end users
+    - paper_id: '2501.12789'
+      quote: For both end-users and questions we allow defining multiple categorizations, along with their distribution within the benchmark
   reviewed: true
 - id: q17
   kind: concept
@@ -199,6 +240,8 @@
     alternatives:
     - paper_id: '2605.07158'
       quote: In absolute terms, 8 of every 10 retrieved papers are off-agenda
+    - paper_id: '2605.07158'
+      quote: two papers in the same L1 but different L2 look nearly identical to a text encoder
   reviewed: true
 - id: q18
   kind: exact
@@ -212,6 +255,10 @@
     alternatives:
     - paper_id: '2403.20327'
       quote: generating synthetic data for training multi-task text embedding models, leveraging the power of LLMs through a two-step distillation process
+    - paper_id: '2403.20327'
+      quote: queries are generated from LLMs, and their positive and negative passages are mined by LLMs
+    - paper_id: '2403.20327'
+      quote: create a novel fine-tuning dataset for a diverse set of downstream tasks via a two-step LLM distillation
   reviewed: true
 - id: q19
   kind: comparison
