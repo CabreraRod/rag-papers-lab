@@ -64,3 +64,11 @@ def test_database_url_comes_from_the_env_file(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("RAG_DATABASE_URL=postgresql://from-env-file/rag\n")
     monkeypatch.chdir(tmp_path)
     assert database_url() == "postgresql://from-env-file/rag"
+
+
+@pytest.mark.integration
+def test_store_remembers_whether_the_vectors_include_context(store):
+    assert store.has_context() is False
+    store.replace_all(CHUNKS, VECTORS, context=True)
+    assert store.has_context() is True
+    assert store.all_chunks() == CHUNKS

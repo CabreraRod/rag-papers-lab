@@ -38,6 +38,9 @@ def test_index_with_a_paper_missing_from_the_list_says_what_to_run(tmp_path, mon
         def __exit__(self, *exception):
             pass
 
+        def has_context(self):
+            return False
+
         def all_chunks(self):
             return CHUNKS
 

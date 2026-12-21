@@ -14,7 +14,7 @@ from typing import get_args
 from rag import corpus, ingest
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
-from rag.engine import INDEX_HINT, open_engine
+from rag.engine import INDEX_HINT, open_engine, with_context
 from rag.evaluate import differences, evaluate, save_run, select_questions, to_markdown
 from rag.models import Chunk, Paper, Question
 from rag.questions import load_questions
@@ -54,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     index = commands.add_parser("index", help="chunk, embed and store the corpus")
     index.add_argument("--papers", type=Path, default=PAPERS)
     index.add_argument("--cache", type=Path, default=HTML_CACHE)
+    index.add_argument(
+        "--context", action="store_true", help="embed the paper title and section with each chunk"
+    )
     index.set_defaults(run=_index)
 
     search = commands.add_parser("search", help="show the chunks found for a question")
@@ -131,8 +134,9 @@ def _index(args: argparse.Namespace) -> None:
     papers = corpus.load_papers(args.papers)
     chunks = _chunk_corpus(papers, args.cache, embedder)
     with Store() as store:  # fail early if the database is off, before the slow step
-        vectors = embedder.embed_passages([chunk.text for chunk in chunks])
-        store.replace_all(chunks, vectors)
+        titles = {paper.arxiv_id: paper.title for paper in papers}
+        texts = [with_context(c, titles[c.paper_id]) if args.context else c.text for c in chunks]
+        store.replace_all(chunks, embedder.embed_passages(texts), args.context)
     seconds = time.perf_counter() - start
     print(f"indexed {len(chunks)} chunks from {len(papers)} papers in {seconds:.0f} s")
 
@@ -172,6 +176,7 @@ def _evaluate(args: argparse.Namespace) -> None:
             "questions": len(questions),
             "chunks": len(chunks),
             "chunks_sha256": _sha256(chunks),
+            "context": engine.has_context,
             "embedding_model": embedder.model_name,
             "embedding_revision": embedder.revision,
             "reranking_model": reranker.model_name if reranker else None,

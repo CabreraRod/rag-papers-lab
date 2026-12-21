@@ -15,6 +15,7 @@ from rag.retrieval import Retriever, SearchResult, Variant
 from rag.store import Store
 
 INDEX_HINT = "Run: rag index"
+MAX_CONTEXT_WORDS = 25  # leaves room for a full chunk within the 512 tokens of the models
 
 
 @dataclass(frozen=True)
@@ -30,8 +31,21 @@ class Passage:
         return f"{page}#:~:text={percent_encode(quote, safe='').replace('-', '%2D')}"
 
 
+def with_context(chunk: Chunk, title: str) -> str:
+    """The text the models read: an excerpt says little without its paper and section."""
+    short = (" ".join(text.split()[:MAX_CONTEXT_WORDS]) for text in (title, chunk.section))
+    return "\n".join([*short, chunk.text])
+
+
 class Engine:
-    def __init__(self, papers: list[Paper], retriever: Retriever, chunks: list[Chunk]):
+    def __init__(
+        self,
+        papers: list[Paper],
+        retriever: Retriever,
+        chunks: list[Chunk],
+        has_context: bool = False,
+    ):
+        self.has_context = has_context
         self.papers = {paper.arxiv_id: paper for paper in papers}
         self.chunks = {chunk.id: chunk for chunk in chunks}
         self.retriever = retriever
@@ -60,5 +74,9 @@ def open_engine(
         if {chunk.paper_id for chunk in chunks} != {paper.arxiv_id for paper in papers}:
             raise RuntimeError(f"the index does not match the list of papers. {INDEX_HINT}")
         reranker = Reranker() if rerank else None
-        retriever = Retriever(Embedder(), store, BM25(chunks, k1, b), chunks, reranker, rrf_k)
-        yield Engine(papers, retriever, chunks)
+        has_context = store.has_context()
+        titles = {paper.arxiv_id: paper.title for paper in papers}
+        texts = {c.id: with_context(c, titles[c.paper_id]) for c in chunks} if has_context else None
+        bm25 = BM25(chunks, k1, b)
+        retriever = Retriever(Embedder(), store, bm25, chunks, reranker, rrf_k, texts)
+        yield Engine(papers, retriever, chunks, has_context)

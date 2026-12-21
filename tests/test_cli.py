@@ -65,11 +65,13 @@ class FakeEmbedder:
         return [1.0, 0.0]
 
     def embed_passages(self, texts):
+        FakeEmbedder.embedded = texts
         return [[1.0, 0.0] for _ in texts]
 
 
 class MemoryStore:
     chunks = []
+    context = False
 
     def __enter__(self):
         return self
@@ -77,8 +79,12 @@ class MemoryStore:
     def __exit__(self, *exception):
         pass
 
-    def replace_all(self, chunks, vectors):
+    def has_context(self):
+        return MemoryStore.context
+
+    def replace_all(self, chunks, vectors, context=False):
         assert len(chunks) == len(vectors)
+        MemoryStore.context = context
         MemoryStore.chunks = chunks
 
     def all_chunks(self):
@@ -171,3 +177,13 @@ def test_saved_run_records_what_is_needed_to_reproduce_it(indexed, tmp_path):
     config = load_run(saved).config
     assert len(config["chunks_sha256"]) == 64
     assert config["embedding_revision"] == "e1" and config["reranking_revision"] == "r1"
+
+
+def test_index_with_context_embeds_it_and_records_it_in_the_run(indexed, tmp_path):
+    papers_and_cache = indexed[:4]
+    assert main(["index", *papers_and_cache, "--context"]) == 0
+    assert FakeEmbedder.embedded[0].startswith("A title\n1 Intro\n")
+    assert not MemoryStore.chunks[0].text.startswith("A title")
+    assert main(["evaluate", *indexed]) == 0
+    [saved] = (tmp_path / "runs").glob("*.json")
+    assert load_run(saved).config["context"] is True

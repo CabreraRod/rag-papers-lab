@@ -54,11 +54,13 @@ class Retriever:
         chunks: list[Chunk],
         reranker: HitReranker | None = None,
         rrf_k: int = 60,
+        rerank_texts: dict[str, str] | None = None,
     ):
         self.embedder = embedder
         self.store = store
         self.bm25 = bm25
         self.texts = {chunk.id: chunk.text for chunk in chunks}
+        self.rerank_texts = rerank_texts or self.texts
         self.reranker = reranker
         self.rrf_k = rrf_k
 
@@ -79,7 +81,7 @@ class Retriever:
         if variant in RERANKED:
             hits = self._run(query, RERANKED[variant], timings)
             with _timed(timings, "rerank"):
-                return self.reranker.rerank(query, hits, self.texts)
+                return self.reranker.rerank(query, hits, self.rerank_texts)
         if variant == "bm25":
             return self._keyword(query, timings)
         if variant == "dense":

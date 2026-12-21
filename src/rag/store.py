@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS chunks (
     text text NOT NULL,
     embedding vector(384) NOT NULL
 );
+CREATE TABLE IF NOT EXISTS index_info (has_context boolean NOT NULL);
 """
 
 
@@ -49,8 +50,11 @@ class Store:
     def __exit__(self, *exception: object) -> None:
         self._connection.close()
 
-    def replace_all(self, chunks: list[Chunk], vectors: np.ndarray) -> None:
-        """Swap the whole index in one transaction, so a failure changes nothing."""
+    def replace_all(self, chunks: list[Chunk], vectors: np.ndarray, context: bool = False) -> None:
+        """Swap the whole index in one transaction, so a failure changes nothing.
+
+        `context` says whether the vectors also cover the paper title and section.
+        """
         rows = [
             (c.id, c.paper_id, c.section, c.position, c.text, vector)
             for c, vector in zip(chunks, vectors, strict=True)
@@ -58,6 +62,12 @@ class Store:
         with self._connection.transaction(), self._connection.cursor() as cursor:
             cursor.execute("DELETE FROM chunks")
             cursor.executemany("INSERT INTO chunks VALUES (%s, %s, %s, %s, %s, %s)", rows)
+            cursor.execute("DELETE FROM index_info")
+            cursor.execute("INSERT INTO index_info VALUES (%s)", (context,))
+
+    def has_context(self) -> bool:
+        row = self._connection.execute("SELECT has_context FROM index_info").fetchone()
+        return bool(row and row[0])
 
     def all_chunks(self) -> list[Chunk]:
         rows = self._connection.execute(
