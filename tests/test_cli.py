@@ -1,9 +1,10 @@
 from dataclasses import replace
+from http.client import IncompleteRead
 
 import pytest
 import yaml
 
-from rag import cli, ingest
+from rag import cli, engine, ingest
 from rag.cli import main
 from rag.evaluate import load_run
 from rag.models import Hit
@@ -22,6 +23,21 @@ def test_download_reports_each_paper_and_fails_if_one_is_unreadable(tmp_path, mo
     assert code == 1
     assert "2401.00001  1 sections  4 words" in out.out
     assert "2401.00002" in out.err
+
+
+def test_dropped_connection_is_reported_for_that_paper_only(tmp_path, monkeypatch, capsys):
+    papers = tmp_path / "papers.yaml"
+    papers.write_text(yaml.safe_dump([paper_entry("2401.00001"), paper_entry("2401.00002")]))
+
+    def get(url):
+        if "00001" in url:
+            raise IncompleteRead(b"half")
+        return ARTICLE
+
+    monkeypatch.setattr(ingest, "_get", get)
+    assert main(["download", "--papers", str(papers), "--cache", str(tmp_path)]) == 1
+    out = capsys.readouterr()
+    assert "2401.00001  failed" in out.err and "2401.00002  1 sections" in out.out
 
 
 def test_check_questions_counts_groups_and_pending_reviews(tmp_path, monkeypatch, capsys):
@@ -72,24 +88,29 @@ class MemoryStore:
         return [Hit(c.id, 1.0) for c in MemoryStore.chunks][:k]
 
 
+def use_fakes(monkeypatch):
+    for module in (cli, engine):
+        monkeypatch.setattr(module, "Embedder", FakeEmbedder)
+        monkeypatch.setattr(module, "Store", MemoryStore)
+    monkeypatch.setattr(engine, "Reranker", FakeReranker)
+
+
 def test_index_then_search_shows_paper_section_and_text(tmp_path, monkeypatch, capsys):
     papers = tmp_path / "papers.yaml"
     papers.write_text(yaml.safe_dump([paper_entry("2401.00001")]))
     monkeypatch.setattr(ingest, "_get", lambda url: ARTICLE)
-    monkeypatch.setattr(cli, "Embedder", FakeEmbedder)
-    monkeypatch.setattr(cli, "Store", MemoryStore)
+    use_fakes(monkeypatch)
 
     assert main(["index", "--papers", str(papers), "--cache", str(tmp_path)]) == 0
     assert "1 chunks from 1 papers" in capsys.readouterr().out
 
-    assert main(["search", "passages", "--variant", "hybrid"]) == 0
+    assert main(["search", "passages", "--variant", "hybrid", "--papers", str(papers)]) == 0
     out = capsys.readouterr().out
     assert "2401.00001" in out and "1 Intro" in out and "Retrieval → finds passages" in out
 
 
 def test_search_before_indexing_says_what_to_run(monkeypatch, capsys):
-    monkeypatch.setattr(cli, "Embedder", FakeEmbedder)
-    monkeypatch.setattr(cli, "Store", MemoryStore)
+    use_fakes(monkeypatch)
     monkeypatch.setattr(MemoryStore, "chunks", [])
     assert main(["search", "passages"]) == 1
     assert "rag index" in capsys.readouterr().err
@@ -111,9 +132,7 @@ def indexed(tmp_path, monkeypatch):
     quote = "reranking improves the precision of the top results"
     page = ARTICLE.replace("Retrieval → finds passages", quote)
     monkeypatch.setattr(ingest, "_get", lambda url: page)
-    monkeypatch.setattr(cli, "Embedder", FakeEmbedder)
-    monkeypatch.setattr(cli, "Store", MemoryStore)
-    monkeypatch.setattr(cli, "Reranker", FakeReranker)
+    use_fakes(monkeypatch)
     text = {"es": "¿Qué mejora reranking?", "en": "What does reranking improve?"}
     evidence = [{"paper_id": "2401.00001", "quote": quote}]
     base = {"kind": "concept", "text": text, "evidence": evidence, "reviewed": True}

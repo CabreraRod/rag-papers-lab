@@ -7,18 +7,18 @@ import sys
 import time
 from collections import Counter
 from dataclasses import astuple
+from http.client import HTTPException
 from pathlib import Path
 from typing import get_args
 
 from rag import corpus, ingest
-from rag.bm25 import BM25
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
+from rag.engine import INDEX_HINT, open_engine
 from rag.evaluate import differences, evaluate, save_run, select_questions, to_markdown
 from rag.models import Chunk, Paper, Question
 from rag.questions import load_questions
-from rag.rerank import Reranker
-from rag.retrieval import RERANKED, Retriever, Variant
+from rag.retrieval import RERANKED, Variant
 from rag.store import Store
 
 PAPERS = Path("corpus/papers.yaml")
@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
 
     search = commands.add_parser("search", help="show the chunks found for a question")
     search.add_argument("question")
+    search.add_argument("--papers", type=Path, default=PAPERS)
     search.add_argument("--variant", choices=get_args(Variant), default="hybrid")
     search.add_argument("--top", type=int, default=5)
     search.set_defaults(run=_search)
@@ -94,7 +95,7 @@ def _download(args: argparse.Namespace) -> None:
     for paper in corpus.load_papers(args.papers):
         try:
             sections = ingest.load_sections(paper, args.cache)
-        except (ValueError, OSError) as error:
+        except (ValueError, OSError, HTTPException) as error:
             failed.append(paper.arxiv_id)
             print(f"{paper.arxiv_id}  failed: {error}", file=sys.stderr)
             continue
@@ -147,29 +148,25 @@ def _chunk_corpus(papers: list[Paper], cache: Path, embedder: Embedder) -> list[
 
 
 def _search(args: argparse.Namespace) -> None:
-    with Store() as store:
-        chunks = _indexed_chunks(store)
-        reranker = Reranker() if args.variant in RERANKED else None
-        retriever = Retriever(Embedder(), store, BM25(chunks), chunks, reranker)
-        result = retriever.search(args.question, args.variant)
-    by_id = {chunk.id: chunk for chunk in chunks}
-    for rank, hit in enumerate(result.hits[: args.top], start=1):
-        chunk = by_id[hit.chunk_id]
+    with open_engine(args.papers, rerank=args.variant in RERANKED) as engine:
+        result = engine.search(args.question, args.variant)
+        passages = engine.passages(result.hits[: args.top])
+    for rank, passage in enumerate(passages, start=1):
+        chunk = passage.chunk
         print(f"{rank}. {chunk.id}  {chunk.section}\n   {' '.join(chunk.text.split())[:220]}\n")
     print("  ".join(f"{stage} {ms:.0f} ms" for stage, ms in result.timings_ms.items()))
 
 
 def _evaluate(args: argparse.Namespace) -> None:
     questions = select_questions(_questions(args), args.split, args.final)
-    with Store() as store:
-        chunks = _indexed_chunks(store)
-        embedder = Embedder()
+    rerank = bool(RERANKED.keys() & set(args.variants))
+    with open_engine(args.papers, rerank, args.k1, args.b, args.rrf_k) as engine:
+        retriever = engine.retriever
+        embedder, reranker = retriever.embedder, retriever.reranker
+        chunks = list(engine.chunks.values())
         current = _chunk_corpus(corpus.load_papers(args.papers), args.cache, embedder)
         if _sha256(current) != _sha256(chunks):
-            raise RuntimeError("the index does not match the papers or the chunking. Run: rag index")
-        reranker = Reranker() if RERANKED.keys() & set(args.variants) else None
-        bm25 = BM25(chunks, args.k1, args.b)
-        retriever = Retriever(embedder, store, bm25, chunks, reranker, args.rrf_k)
+            raise RuntimeError(f"the index does not match the papers or the chunking. {INDEX_HINT}")
         config = {
             "split": args.split,
             "questions": len(questions),
@@ -193,13 +190,6 @@ def _sha256(chunks: list[Chunk]) -> str:
     """Fingerprint of the indexed text, the same whatever order the chunks come in."""
     rows = sorted(astuple(chunk) for chunk in chunks)
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
-
-
-def _indexed_chunks(store: Store) -> list[Chunk]:
-    chunks = store.all_chunks()
-    if not chunks:
-        raise RuntimeError("the index is empty. Run: rag index")
-    return chunks
 
 
 if __name__ == "__main__":

@@ -26,7 +26,9 @@ def download_html(paper: Paper, cache_dir: Path) -> Path:
     if not path.exists():
         html = _get(f"https://arxiv.org/html/{name}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(html, encoding="utf-8", newline="")
+        partial = path.with_suffix(".part")  # a file cut short must never look complete
+        partial.write_text(html, encoding="utf-8", newline="")
+        partial.replace(path)
     return path
 
 

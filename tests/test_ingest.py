@@ -78,3 +78,15 @@ def test_hidden_descriptions_do_not_repeat_the_caption():
     <figure><figcaption class="ltx_caption">Figure 4. Speed.<span class="ltx_acm_description ltx_nodisplay">Speed.</span>
     </figcaption></figure></section></article>"""
     assert extract_sections(html, "x")[0].paragraphs == ["Figure 4. Speed."]
+
+
+def test_interrupted_download_leaves_no_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(ingest, "_get", lambda url: HTML)
+
+    def fail(self, target):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(Path, "replace", fail)
+    with pytest.raises(OSError, match="disk full"):
+        download_html(PAPER, tmp_path)
+    assert list(tmp_path.glob("*.html")) == []
