@@ -68,11 +68,11 @@ def evaluate(
         for question in questions:
             for language in LANGUAGES:
                 result = retriever.search(question.text[language], variant)
-                records.append(_score(question, language, variant, result, texts))
+                records.append(score(question, language, variant, result, texts))
     return Run(datetime.now(UTC).isoformat(timespec="milliseconds"), config, records)
 
 
-def _score(
+def score(
     question: Question, language: str, variant: str, result: SearchResult, texts: dict[str, str]
 ) -> Record:
     ranked = [texts[hit.chunk_id] for hit in result.hits]

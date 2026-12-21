@@ -247,3 +247,14 @@ def test_ask_shows_passages_when_the_api_fails(ask, capsys):
     captured = capsys.readouterr()
     assert "ant auth login" in captured.err
     assert "2401.00001:0000" in captured.out
+
+
+def test_pool_sheet_hides_variants_and_rescore_saves_a_new_run(indexed, tmp_path, capsys):
+    assert main(["evaluate", *indexed]) == 0
+    [saved] = (tmp_path / "runs").glob("*.json")
+    sheet = tmp_path / "missing.md"
+    assert main(["pool", str(saved), *indexed[:6], "--sheet", str(sheet)]) == 0
+    assert "dense" not in sheet.read_text(encoding="utf-8")
+    assert main(["rescore", str(saved), *indexed]) == 0
+    assert "rescored" in capsys.readouterr().out
+    assert len(list((tmp_path / "runs").glob("*.json"))) == 2

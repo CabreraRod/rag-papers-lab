@@ -20,7 +20,8 @@ from rag.answer import DEFAULT_MODEL, Answer, Answerer, AnswerUnavailable, estim
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
 from rag.engine import INDEX_HINT, Passage, open_engine, with_context
-from rag.evaluate import differences, evaluate, save_run, select_questions, to_markdown
+from rag.evaluate import differences, evaluate, load_run, save_run, select_questions, to_markdown
+from rag.review import pool, rescore
 from rag.models import Chunk, Paper, Question
 from rag.questions import load_questions
 from rag.retrieval import RERANKED, Variant
@@ -78,6 +79,22 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("--papers", type=Path, default=PAPERS)
     ask.add_argument("--frozen", type=Path, default=FROZEN)
     ask.set_defaults(run=_ask)
+
+    gaps = commands.add_parser("pool", help="list top passages no label covers, for a blind review")
+    gaps.add_argument("run_file", metavar="RUN", type=Path)
+    gaps.add_argument("--papers", type=Path, default=PAPERS)
+    gaps.add_argument("--cache", type=Path, default=HTML_CACHE)
+    gaps.add_argument("--questions", type=Path, default=QUESTIONS)
+    gaps.add_argument("--sheet", type=Path, required=True)
+    gaps.set_defaults(run=_pool)
+
+    again = commands.add_parser("rescore", help="score a saved run again with the current labels")
+    again.add_argument("run_file", metavar="RUN", type=Path)
+    again.add_argument("--papers", type=Path, default=PAPERS)
+    again.add_argument("--cache", type=Path, default=HTML_CACHE)
+    again.add_argument("--questions", type=Path, default=QUESTIONS)
+    again.add_argument("--out", type=Path, default=RUNS)
+    again.set_defaults(run=_rescore)
 
     measure = commands.add_parser("evaluate", help="measure every variant on the questions")
     measure.add_argument("--papers", type=Path, default=PAPERS)
@@ -218,6 +235,42 @@ def _print_passages(passages: list[Passage]) -> None:
     for rank, passage in enumerate(passages, start=1):
         text = " ".join(passage.chunk.text.split())[:220]
         print(f"{rank}. {passage.chunk.id}  {passage.paper.title}, {passage.chunk.section}\n   {text}\n")
+
+
+def _pool(args: argparse.Namespace) -> None:
+    run = load_run(args.run_file)
+    texts, papers = _texts_and_papers(args)
+    questions = {q.id: q for q in _questions(args)}
+    lines = [
+        "# Passages that may answer but carry no label",
+        "",
+        "For each row: could someone answer the question from this passage alone? Mark yes or no.",
+        "The list does not say which variant found each passage.",
+        "",
+        "| # | Question | Passage | Paper |",
+        "|---|---|---|---|",
+    ]
+    candidates = pool(run, list(questions.values()), texts)
+    for n, c in enumerate(candidates, start=1):
+        paper = papers[c.chunk_id.split(":")[0]]
+        text = " ".join(texts[c.chunk_id].split()).replace("|", "/")
+        lines.append(f"| {n} | {c.question_id}: {questions[c.question_id].text['es']} | {text} | {paper.title} (`{c.chunk_id}`) |")
+    args.sheet.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(candidates)} passages to review, written to {args.sheet}")
+
+
+def _rescore(args: argparse.Namespace) -> None:
+    texts, _ = _texts_and_papers(args)
+    run = rescore(load_run(args.run_file), _questions(args), texts)
+    print(to_markdown(run))
+    print(f"\n{differences(run)}")
+    print(f"\nrescored {args.run_file.name}, saved to {save_run(run, args.out)}")
+
+
+def _texts_and_papers(args: argparse.Namespace) -> tuple[dict[str, str], dict[str, Paper]]:
+    with Store() as store:
+        texts = {chunk.id: chunk.text for chunk in store.all_chunks()}
+    return texts, {paper.arxiv_id: paper for paper in corpus.load_papers(args.papers)}
 
 
 def _evaluate(args: argparse.Namespace) -> None:
