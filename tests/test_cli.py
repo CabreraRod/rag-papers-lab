@@ -6,6 +6,7 @@ import yaml
 
 from rag import cli, engine, ingest
 from rag.cli import main
+from rag.answer import Answer, AnswerUnavailable, Citation, Part
 from rag.evaluate import load_run
 from rag.models import Hit
 from tests_support import ARTICLE, paper_entry
@@ -196,3 +197,53 @@ def test_final_run_refuses_a_configuration_different_from_frozen(indexed, tmp_pa
     assert main(["evaluate", *args, "--k1", "0.9"]) == 1
     assert "k1" in capsys.readouterr().err
     assert main(["evaluate", *args]) == 0
+
+
+class FakeAnswerer:
+    """Stands in for Claude: these tests never call the API."""
+
+    result = None
+    asked = []
+
+    def __init__(self, model=None):
+        self.model = model
+
+    def answer(self, question, passages):
+        FakeAnswerer.asked.append((question, [p.chunk.id for p in passages]))
+        if isinstance(FakeAnswerer.result, Exception):
+            raise FakeAnswerer.result
+        return FakeAnswerer.result
+
+
+@pytest.fixture
+def ask(indexed, monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "Answerer", FakeAnswerer)
+    frozen = tmp_path / "frozen.yaml"
+    frozen.write_text(yaml.safe_dump({"retrieval": {}, "answer_variant": "dense_rerank"}))
+    return ["--papers", indexed[1], "--frozen", str(frozen)]
+
+
+def test_ask_numbers_citations_and_links_them(ask, capsys):
+    FakeAnswerer.result = Answer(
+        [Part("Mejora la precisión.", [Citation(0, "improves the precision")])], True, "claude-opus-5-5", 3000, 400
+    )
+    assert main(["ask", "¿Qué mejora reranking?", *ask]) == 0
+    out = capsys.readouterr().out
+    assert "Mejora la precisión. [1]" in out
+    assert "[1] A title, 1 Intro" in out
+    assert "https://arxiv.org/html/2401.00001v1#:~:text=improves%20the%20precision" in out
+    assert "$0.020" in out
+
+
+def test_ask_says_when_nothing_was_found(ask, capsys):
+    FakeAnswerer.result = Answer([Part("No está en los papers.", [])], False, "claude-opus-5-5", 3000, 50)
+    assert main(["ask", "¿Cuánto cuesta Pinecone?", *ask]) == 0
+    assert "not found in the papers" in capsys.readouterr().out
+
+
+def test_ask_shows_passages_when_the_api_fails(ask, capsys):
+    FakeAnswerer.result = AnswerUnavailable("no Claude API credentials. Run `ant auth login`")
+    assert main(["ask", "¿Qué mejora reranking?", *ask]) == 1
+    captured = capsys.readouterr()
+    assert "ant auth login" in captured.err
+    assert "2401.00001:0000" in captured.out

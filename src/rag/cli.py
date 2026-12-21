@@ -1,6 +1,7 @@
 """Command line entry point: `rag <command>`."""
 
 import argparse
+import os
 import hashlib
 import json
 import sys
@@ -12,11 +13,13 @@ from pathlib import Path
 from typing import get_args
 
 import yaml
+from dotenv import load_dotenv
 
 from rag import corpus, ingest
+from rag.answer import DEFAULT_MODEL, Answer, Answerer, AnswerUnavailable, estimate_cost
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
-from rag.engine import INDEX_HINT, open_engine, with_context
+from rag.engine import INDEX_HINT, Passage, open_engine, with_context
 from rag.evaluate import differences, evaluate, save_run, select_questions, to_markdown
 from rag.models import Chunk, Paper, Question
 from rag.questions import load_questions
@@ -35,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")  # papers contain symbols Windows consoles reject
 
+    load_dotenv()  # ANTHROPIC_API_KEY and RAG_ANSWER_MODEL may live in .env
     parser = argparse.ArgumentParser(prog="rag")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -69,6 +73,12 @@ def main(argv: list[str] | None = None) -> int:
     search.add_argument("--top", type=int, default=5)
     search.set_defaults(run=_search)
 
+    ask = commands.add_parser("ask", help="answer a question with citations (calls the Claude API)")
+    ask.add_argument("question")
+    ask.add_argument("--papers", type=Path, default=PAPERS)
+    ask.add_argument("--frozen", type=Path, default=FROZEN)
+    ask.set_defaults(run=_ask)
+
     measure = commands.add_parser("evaluate", help="measure every variant on the questions")
     measure.add_argument("--papers", type=Path, default=PAPERS)
     measure.add_argument("--cache", type=Path, default=HTML_CACHE)
@@ -86,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         args.run(args)
-    except (ValueError, RuntimeError, OSError) as error:
+    except (ValueError, RuntimeError, OSError, AnswerUnavailable) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     return 0
@@ -163,6 +173,51 @@ def _search(args: argparse.Namespace) -> None:
         chunk = passage.chunk
         print(f"{rank}. {chunk.id}  {chunk.section}\n   {' '.join(chunk.text.split())[:220]}\n")
     print("  ".join(f"{stage} {ms:.0f} ms" for stage, ms in result.timings_ms.items()))
+
+
+def _ask(args: argparse.Namespace) -> None:
+    variant = yaml.safe_load(args.frozen.read_text(encoding="utf-8"))["answer_variant"]
+    with open_engine(args.papers, rerank=variant in RERANKED) as engine:
+        passages = engine.passages(engine.search(args.question, variant).hits[:5])
+    model = os.environ.get("RAG_ANSWER_MODEL", DEFAULT_MODEL)
+    try:
+        answer = Answerer(model=model).answer(args.question, passages)
+    except AnswerUnavailable:
+        _print_passages(passages)
+        raise
+    _print_answer(answer, passages)
+
+
+def _print_answer(answer: Answer, passages: list[Passage]) -> None:
+    if not answer.found:
+        print(f"{answer.text.strip()}\n\n(not found in the papers)")
+        return
+    numbers: dict[int, int] = {}  # passage position -> citation number, in order of first use
+    sources: list[tuple[int, str]] = []
+    text = ""
+    for part in answer.parts:
+        marks = []
+        for citation in part.citations:
+            if citation.passage not in numbers:
+                numbers[citation.passage] = len(numbers) + 1
+                sources.append((citation.passage, citation.quote))
+            marks.append(f"[{numbers[citation.passage]}]")
+        text += part.text + (" " + "".join(dict.fromkeys(marks)) if marks else "")
+    print(text.strip() + "\n")
+    for position, quote in sources:
+        passage = passages[position]
+        print(f"[{numbers[position]}] {passage.paper.title}, {passage.chunk.section}")
+        print(f"    {passage.url(quote)}")
+    cost = estimate_cost(answer.input_tokens, answer.output_tokens, answer.model)
+    price = f", about ${cost:.3f}" if cost is not None else ""
+    print(f"\n{answer.model}: {answer.input_tokens} input and {answer.output_tokens} output tokens{price}")
+
+
+def _print_passages(passages: list[Passage]) -> None:
+    print("The answer could not be written. These are the passages found:\n")
+    for rank, passage in enumerate(passages, start=1):
+        text = " ".join(passage.chunk.text.split())[:220]
+        print(f"{rank}. {passage.chunk.id}  {passage.paper.title}, {passage.chunk.section}\n   {text}\n")
 
 
 def _evaluate(args: argparse.Namespace) -> None:
