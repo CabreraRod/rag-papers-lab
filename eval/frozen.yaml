@@ -1,0 +1,15 @@
+# Frozen on 2026-12-21, before any test question was searched.
+# `rag evaluate --final` refuses to run with retrieval settings that differ from these.
+retrieval:
+  chunks: 1915
+  chunks_sha256: b18745038df0276a85c1d4fe3fc8c8de432e023b70a4068ed285b8ff36c7953d
+  context: false
+  embedding_model: intfloat/multilingual-e5-small
+  embedding_revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+  reranking_model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+  reranking_revision: 1427fd652930e4ba29e8149678df786c240d8825
+  k1: 1.2
+  b: 0.75
+  rrf_k: 60
+# The variant whose top 5 passages are given to Claude to write the answer.
+answer_variant: dense_rerank

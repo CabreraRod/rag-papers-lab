@@ -11,6 +11,8 @@ from http.client import HTTPException
 from pathlib import Path
 from typing import get_args
 
+import yaml
+
 from rag import corpus, ingest
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
@@ -25,6 +27,7 @@ PAPERS = Path("corpus/papers.yaml")
 HTML_CACHE = Path("data/html")
 QUESTIONS = Path("eval/questions.yaml")
 RUNS = Path("eval/runs")
+FROZEN = Path("eval/frozen.yaml")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -74,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     measure.add_argument("--split", choices=("dev", "test"), default="dev")
     measure.add_argument("--final", action="store_true", help="allow the reserved test questions")
     measure.add_argument("--variants", nargs="+", choices=get_args(Variant), default=get_args(Variant))
+    measure.add_argument("--frozen", type=Path, default=FROZEN, help="settings the final run must use")
     measure.add_argument("--k1", type=float, default=1.2)
     measure.add_argument("--b", type=float, default=0.75)
     measure.add_argument("--rrf-k", type=int, default=60)
@@ -185,10 +189,20 @@ def _evaluate(args: argparse.Namespace) -> None:
             "b": args.b,
             "rrf_k": args.rrf_k,
         }
+        if args.final:
+            _require_frozen(config, args.frozen)
         run = evaluate(questions, retriever, retriever.texts, list(args.variants), config)
     print(to_markdown(run))
     print(f"\n{differences(run)}")
     print(f"\n{len(questions)} {args.split} questions, saved to {save_run(run, args.out)}")
+
+
+def _require_frozen(config: dict[str, object], path: Path) -> None:
+    """The final result only counts if it uses the settings chosen before seeing it."""
+    frozen = yaml.safe_load(path.read_text(encoding="utf-8"))["retrieval"]
+    changed = [key for key, value in frozen.items() if config.get(key) != value]
+    if changed:
+        raise RuntimeError(f"these settings differ from {path}: {', '.join(changed)}")
 
 
 def _sha256(chunks: list[Chunk]) -> str:

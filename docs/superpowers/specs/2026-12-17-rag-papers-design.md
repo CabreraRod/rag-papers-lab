@@ -131,7 +131,7 @@ La variante 1 es un agregado **[propuesta]**: sin ella no se sabe qué aporta ca
 - **Búsqueda:** Recall@5, Recall@20, MRR@10 y nDCG@10, separadas por idioma.
 - **Demora:** mediana y percentil 95 por etapa, en la misma computadora.
 - **Incertidumbre:** intervalos de confianza por bootstrap. Con 30 preguntas, una diferencia chica puede ser azar y así se informa.
-- **Respuestas:** el autor revisa a mano las de las 30 preguntas finales y las 10 sin respuesta, solo en español y con la variante 4. Anota si son fieles a las fuentes, si las citas respaldan lo dicho y si reconoce cuando no sabe.
+- **Respuestas:** el autor revisa a mano las de las 30 preguntas finales y las 10 sin respuesta, solo en español. Las respuestas usan la variante 5, embeddings con re-ranking: el autor la aprobó el 2026-12-17, antes del resultado final, porque encontró más evidencia en las preguntas de desarrollo. Anota si son fieles a las fuentes, si las citas respaldan lo dicho y si reconoce cuando no sabe.
 
 Todas las variantes devuelven 20 resultados. El re-ranking solo cambia el orden de los 20 de la híbrida, así que su Recall@20 es igual al de la variante 3: su aporte se ve en Recall@5, MRR y nDCG. Las métricas se prueban con casos calculados a mano.
 

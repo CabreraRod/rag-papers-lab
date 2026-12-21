@@ -187,3 +187,12 @@ def test_index_with_context_embeds_it_and_records_it_in_the_run(indexed, tmp_pat
     assert main(["evaluate", *indexed]) == 0
     [saved] = (tmp_path / "runs").glob("*.json")
     assert load_run(saved).config["context"] is True
+
+
+def test_final_run_refuses_a_configuration_different_from_frozen(indexed, tmp_path, capsys):
+    frozen = tmp_path / "frozen.yaml"
+    frozen.write_text(yaml.safe_dump({"retrieval": {"k1": 1.2, "b": 0.75, "rrf_k": 60, "context": False}}))
+    args = [*indexed, "--split", "test", "--final", "--frozen", str(frozen)]
+    assert main(["evaluate", *args, "--k1", "0.9"]) == 1
+    assert "k1" in capsys.readouterr().err
+    assert main(["evaluate", *args]) == 0
