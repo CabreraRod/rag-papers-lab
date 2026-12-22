@@ -1,6 +1,6 @@
 from rag.evaluate import Record, Run
 from rag.models import Evidence, Question
-from rag.review import pool, rescore
+from rag.review import Verdict, pool, rescore, summary
 
 FACT = "dense vectors capture the meaning of a text"
 TEXTS = {"a": "nothing here", "b": FACT, "c": "a passage nobody labelled", "d": "another one"}
@@ -47,3 +47,23 @@ def test_rescore_keeps_timings_and_marks_the_run():
     new = rescore(RUN, [question()], TEXTS)
     assert [r.timings_ms for r in new.records] == [{"total": 7.0}] * 2
     assert new.config["rescored_from"] == "now" and new.config["split"] == "test"
+
+
+def asked(qid, split):
+    return Question(qid, "concept", split, {"es": "¿?", "en": "?"}, [], True)
+
+
+def test_summary_separates_answerable_from_unanswerable():
+    questions = [asked("q1", "test"), asked("q2", "test"), asked("q3", "test"),
+                 asked("u1", "unanswerable"), asked("u2", "unanswerable")]
+    verdicts = [
+        Verdict("q1", faithful=True, citations_support=True, abstained=False),
+        Verdict("q2", faithful=None, citations_support=None, abstained=False),
+        Verdict("q3", faithful=None, citations_support=None, abstained=True),
+        Verdict("u1", faithful=None, citations_support=None, abstained=True),
+        Verdict("u2", faithful=False, citations_support=False, abstained=False),
+    ]
+    text = summary(verdicts, questions)
+    assert "Answerable: 3 questions, 2 answered, 1 said not found" in text
+    assert "faithful 1 of 1 judged (1 pending)" in text
+    assert "Unanswerable: 2 questions, 1 said not found, 1 answered anyway" in text

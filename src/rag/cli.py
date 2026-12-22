@@ -7,7 +7,7 @@ import json
 import sys
 import time
 from collections import Counter
-from dataclasses import astuple
+from dataclasses import asdict, astuple
 from http.client import HTTPException
 from pathlib import Path
 from typing import get_args
@@ -16,13 +16,13 @@ import yaml
 from dotenv import load_dotenv
 
 from rag import corpus, ingest
-from rag.answer import DEFAULT_MODEL, Answer, Answerer, AnswerUnavailable, estimate_cost
+from rag.answer import DEFAULT_MODEL, Answer, Answerer, AnswerUnavailable, Citation, Part, estimate_cost
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
 from rag.engine import INDEX_HINT, Passage, open_engine, with_context
 from rag.evaluate import differences, evaluate, load_run, save_run, select_questions, to_markdown
-from rag.review import pool, rescore
-from rag.models import Chunk, Paper, Question
+from rag.review import Verdict, pool, rescore, summary
+from rag.models import Chunk, Hit, Paper, Question
 from rag.questions import load_questions
 from rag.retrieval import RERANKED, Variant
 from rag.store import Store
@@ -32,6 +32,9 @@ HTML_CACHE = Path("data/html")
 QUESTIONS = Path("eval/questions.yaml")
 RUNS = Path("eval/runs")
 FROZEN = Path("eval/frozen.yaml")
+ANSWERS = Path("eval/answers")
+# Tokens one answer is expected to use at most: 5 passages and instructions in, a short answer and some thinking out.
+EXPECTED_TOKENS = (2_500, 1_000)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -79,6 +82,17 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("--papers", type=Path, default=PAPERS)
     ask.add_argument("--frozen", type=Path, default=FROZEN)
     ask.set_defaults(run=_ask)
+
+    batch = commands.add_parser(
+        "answer-all", help="answer the test and unanswerable questions in Spanish (calls the Claude API)"
+    )
+    batch.add_argument("--papers", type=Path, default=PAPERS)
+    batch.add_argument("--questions", type=Path, default=QUESTIONS)
+    batch.add_argument("--cache", type=Path, default=HTML_CACHE)
+    batch.add_argument("--frozen", type=Path, default=FROZEN)
+    batch.add_argument("--out", type=Path, default=ANSWERS)
+    batch.add_argument("--yes", action="store_true", help="confirm the spending shown without it")
+    batch.set_defaults(run=_answer_all)
 
     gaps = commands.add_parser("pool", help="list top passages no label covers, for a blind review")
     gaps.add_argument("run_file", metavar="RUN", type=Path)
@@ -206,9 +220,18 @@ def _ask(args: argparse.Namespace) -> None:
 
 
 def _print_answer(answer: Answer, passages: list[Passage]) -> None:
+    print(_render(answer, passages))
     if not answer.found:
-        print(f"{answer.text.strip()}\n\n(not found in the papers)")
         return
+    cost = estimate_cost(answer.input_tokens, answer.output_tokens, answer.model)
+    price = f", about ${cost:.3f}" if cost is not None else ""
+    print(f"\n{answer.model}: {answer.input_tokens} input and {answer.output_tokens} output tokens{price}")
+
+
+def _render(answer: Answer, passages: list[Passage]) -> str:
+    """The answer with numbered citations, then one line per cited passage with its link."""
+    if not answer.found:
+        return f"{answer.text.strip()}\n\n(not found in the papers)"
     numbers: dict[int, int] = {}  # passage position -> citation number, in order of first use
     sources: list[tuple[int, str]] = []
     text = ""
@@ -220,14 +243,12 @@ def _print_answer(answer: Answer, passages: list[Passage]) -> None:
                 sources.append((citation.passage, citation.quote))
             marks.append(f"[{numbers[citation.passage]}]")
         text += part.text + (" " + "".join(dict.fromkeys(marks)) if marks else "")
-    print(text.strip() + "\n")
+    lines = [text.strip(), ""]
     for position, quote in sources:
         passage = passages[position]
-        print(f"[{numbers[position]}] {passage.paper.title}, {passage.chunk.section}")
-        print(f"    {passage.url(quote)}")
-    cost = estimate_cost(answer.input_tokens, answer.output_tokens, answer.model)
-    price = f", about ${cost:.3f}" if cost is not None else ""
-    print(f"\n{answer.model}: {answer.input_tokens} input and {answer.output_tokens} output tokens{price}")
+        lines.append(f"[{numbers[position]}] {passage.paper.title}, {passage.chunk.section}")
+        lines.append(f"    {passage.url(quote)}")
+    return "\n".join(lines)
 
 
 def _print_passages(passages: list[Passage]) -> None:
@@ -235,6 +256,103 @@ def _print_passages(passages: list[Passage]) -> None:
     for rank, passage in enumerate(passages, start=1):
         text = " ".join(passage.chunk.text.split())[:220]
         print(f"{rank}. {passage.chunk.id}  {passage.paper.title}, {passage.chunk.section}\n   {text}\n")
+
+
+def _answer_all(args: argparse.Namespace) -> None:
+    """Answer every held-out question once. Answers are saved as they arrive, so a rerun pays only for the rest."""
+    frozen = yaml.safe_load(args.frozen.read_text(encoding="utf-8"))
+    variant = frozen["answer_variant"]
+    model = os.environ.get("RAG_ANSWER_MODEL", DEFAULT_MODEL)
+    questions = [q for q in _questions(args) if q.split in ("test", "unanswerable")]
+    store = args.out / "answers.json"
+    saved: dict[str, dict] = json.loads(store.read_text(encoding="utf-8")) if store.exists() else {}
+    pending = [q for q in questions if q.id not in saved]
+
+    cost = estimate_cost(*EXPECTED_TOKENS, model)
+    total = f"about ${cost * len(pending):.2f}" if cost is not None else "cost unknown for this model"
+    print(f"{len(pending)} call{'' if len(pending) == 1 else 's'} to {model}, {total} (estimated)")
+    if pending and not args.yes:
+        raise RuntimeError("nothing was sent. Run again with --yes to confirm the spending")
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    failed = 0
+    with open_engine(args.papers, rerank=bool(pending) and variant in RERANKED) as engine:
+        _require_frozen_index(engine, frozen["retrieval"])
+        answerer = Answerer(model=model)
+        for question in pending:
+            text = question.text["es"]
+            passages = engine.passages(engine.search(text, variant).hits[:5])
+            try:
+                answer = answerer.answer(text, passages)
+            except AnswerUnavailable as error:
+                print(f"{question.id}: {error}", file=sys.stderr)
+                failed += 1
+                continue
+            saved[question.id] = {"question": text, "passages": [p.chunk.id for p in passages], **asdict(answer)}
+            _write_atomically(store, json.dumps(saved, ensure_ascii=False, indent=1))
+            print(f"{question.id}: {'answered' if answer.found else 'not found'}")
+        _write_atomically(store, json.dumps(saved, ensure_ascii=False, indent=1))
+        _write_answer_sheet(args.out / "review.md", questions, saved, engine)
+
+    verdicts = _verdicts(args.out / "verdicts.yaml", questions, saved)
+    print("\n" + summary(verdicts, [q for q in questions if q.id in saved]))
+    if failed:
+        raise RuntimeError(f"{failed} answers failed and were not saved; run the command again to retry them")
+
+
+def _require_frozen_index(engine, frozen: dict[str, object]) -> None:
+    current = {"chunks_sha256": _sha256(list(engine.chunks.values())), "context": engine.has_context}
+    changed = [key for key in current if key in frozen and frozen[key] != current[key]]
+    if changed:
+        raise RuntimeError(f"the index differs from the frozen settings: {', '.join(changed)}. {INDEX_HINT}")
+
+
+def _stored_answer(saved: dict) -> Answer:
+    parts = [Part(p["text"], [Citation(**c) for c in p["citations"]]) for p in saved["parts"]]
+    return Answer(parts, saved["found"], saved["model"], saved["input_tokens"], saved["output_tokens"])
+
+
+def _write_answer_sheet(path: Path, questions: list[Question], saved: dict[str, dict], engine) -> None:
+    lines = [
+        "# Answers to review",
+        "",
+        "For each answer, fill in `verdicts.yaml`: does it say only what the passages say (`faithful`),",
+        "and does every citation back the sentence it is attached to (`citations_support`)?",
+        "For unanswerable questions, the right answer is to say the papers do not contain it.",
+    ]
+    for question in questions:
+        if question.id not in saved:
+            continue
+        item = saved[question.id]
+        passages = engine.passages([Hit(chunk_id, 0.0) for chunk_id in item["passages"]])
+        lines += ["", f"## {question.id} ({question.split}): {item['question']}", "", _render(_stored_answer(item), passages)]
+        lines += ["", "<details><summary>Passages given to Claude</summary>", ""]
+        for n, passage in enumerate(passages, start=1):
+            lines.append(f"{n}. **{passage.paper.title}, {passage.chunk.section}**: {' '.join(passage.chunk.text.split())}")
+        lines += ["", "</details>"]
+    _write_atomically(path, "\n".join(lines) + "\n")
+
+
+def _verdicts(path: Path, questions: list[Question], saved: dict[str, dict]) -> list[Verdict]:
+    """Read the author's verdicts, adding an empty entry for every new answer. Existing ones are kept."""
+    filled = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+    entries = {entry["question"]: entry for entry in filled or []}
+    for question in questions:
+        if question.id in saved and question.id not in entries:
+            entries[question.id] = {"question": question.id, "faithful": None, "citations_support": None}
+    ordered = [entries[q.id] for q in questions if q.id in entries]
+    header = "# Verdicts are the author's. true, false, or null while not judged yet.\n"
+    _write_atomically(path, header + yaml.safe_dump(ordered, sort_keys=False, allow_unicode=True))
+    return [
+        Verdict(e["question"], e["faithful"], e["citations_support"], abstained=not saved[e["question"]]["found"])
+        for e in ordered
+    ]
+
+
+def _write_atomically(path: Path, text: str) -> None:
+    part = path.with_name(path.name + ".part")
+    part.write_text(text, encoding="utf-8", newline="\n")
+    part.replace(path)
 
 
 def _pool(args: argparse.Namespace) -> None:

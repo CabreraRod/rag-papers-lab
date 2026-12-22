@@ -258,3 +258,48 @@ def test_pool_sheet_hides_variants_and_rescore_saves_a_new_run(indexed, tmp_path
     assert main(["rescore", str(saved), *indexed]) == 0
     assert "rescored" in capsys.readouterr().out
     assert len(list((tmp_path / "runs").glob("*.json"))) == 2
+
+
+@pytest.fixture
+def answer_all(ask, indexed, tmp_path):
+    return [*ask, "--questions", indexed[5], "--cache", indexed[3], "--out", str(tmp_path / "answers")]
+
+
+CITED = Answer([Part("Mejora la precisión.", [Citation(0, "improves the precision")])], True, "claude-opus-5-5", 3000, 400)
+
+
+def test_answer_all_needs_yes_and_prints_estimate(answer_all, capsys):
+    FakeAnswerer.asked = []
+    assert main(["answer-all", *answer_all]) == 1
+    captured = capsys.readouterr()
+    assert "1 call" in captured.out and "$" in captured.out
+    assert "--yes" in captured.err
+    assert FakeAnswerer.asked == []
+
+
+def test_answer_all_resumes_without_paying_twice(answer_all, tmp_path, capsys):
+    FakeAnswerer.asked, FakeAnswerer.result = [], CITED
+    assert main(["answer-all", *answer_all, "--yes"]) == 0
+    assert [q for q, _ in FakeAnswerer.asked] == ["¿Qué mejora reranking?"]
+    assert main(["answer-all", *answer_all]) == 0  # nothing left to pay for: no --yes needed
+    assert len(FakeAnswerer.asked) == 1
+    out = capsys.readouterr().out
+    assert "0 calls" in out and "Answerable: 1 questions, 1 answered" in out
+    saved = (tmp_path / "answers" / "answers.json").read_text(encoding="utf-8")
+    assert "Mejora la precisión." in saved and "2401.00001:0000" in saved
+    assert "faithful: null" in (tmp_path / "answers" / "verdicts.yaml").read_text(encoding="utf-8")
+    assert "Mejora la precisión. [1]" in (tmp_path / "answers" / "review.md").read_text(encoding="utf-8")
+
+
+def test_failed_call_is_reported_and_not_saved(answer_all, tmp_path, capsys):
+    FakeAnswerer.asked, FakeAnswerer.result = [], AnswerUnavailable("too many requests to the Claude API")
+    assert main(["answer-all", *answer_all, "--yes"]) == 1
+    assert "test: too many requests" in capsys.readouterr().err
+    assert '"test"' not in (tmp_path / "answers" / "answers.json").read_text(encoding="utf-8")
+
+
+def test_answer_all_refuses_an_index_other_than_frozen(answer_all, tmp_path, capsys):
+    frozen = tmp_path / "frozen.yaml"
+    frozen.write_text(yaml.safe_dump({"retrieval": {"chunks_sha256": "other"}, "answer_variant": "dense_rerank"}))
+    assert main(["answer-all", *answer_all, "--yes"]) == 1
+    assert "chunks_sha256" in capsys.readouterr().err
