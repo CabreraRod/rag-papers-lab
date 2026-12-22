@@ -299,6 +299,8 @@
     alternatives:
     - paper_id: '2605.19806'
       quote: the strongest Recall@10 is achieved by methods that preserve the statutory structure of the BGB
+    - paper_id: '2605.19806'
+      quote: specialized segmentation strategies that respect natural statutory boundaries, such as subsections and individual legal propositions, are necessary
   reviewed: true
 - id: q22
   kind: concept
@@ -309,6 +311,17 @@
   evidence:
   - paper_id: '2605.20683'
     quote: early-layer compression (layer 2-4) significantly harms ranking quality, suggesting that initial layers encode critical matching signals
+    alternatives:
+    - paper_id: '2605.20683'
+      quote: we find that the same strategy does not generalize well when applied to cross-encoder rerankers, and it leads to a degradation in performance
+    - paper_id: '2605.20683'
+      quote: compressing earlier provides larger speedups but can harm ranking quality
+    - paper_id: '2605.20683'
+      quote: because cross-encoders rely on early query/document interactions, directly applying the same embedding-level compression can be detrimental
+    - paper_id: '2605.20683'
+      quote: First, early-layer compression substantially degrades ranking quality. When applied at layer 2
+    - paper_id: '2605.20683'
+      quote: we empirically observed that this approach may be ineffective for cross-encoder rerankers
   reviewed: true
 - id: q23
   kind: concept
@@ -339,6 +352,11 @@
   evidence:
   - paper_id: '2503.16161'
     quote: quantized Llama3 70B and Gemma2 9B perform similarly to the enterprise LLM evaluators
+    alternatives:
+    - paper_id: '2503.16161'
+      quote: numerous open-source lightweight LLMs offer comparable performance and are more accessible with quantization
+    - paper_id: '2503.16161'
+      quote: we propose a study which demonstrates the interest of open-weight models for evaluating RAG hallucination
   reviewed: true
 - id: q26
   kind: exact
@@ -372,6 +390,9 @@
   evidence:
   - paper_id: '2610.40454'
     quote: supports generation, general decisions and reranking, with approximately 0.1 GiB of additional memory per decision skill
+    alternatives:
+    - paper_id: '2610.40454'
+      quote: Additional decision skills cost approximately 0.1 GiB each (LoRA plus head)
   reviewed: true
 - id: q29
   kind: comparison
@@ -385,11 +406,17 @@
     alternatives:
     - paper_id: '2605.20683'
       quote: token compression should be applied at intermediate transformer layers rather than at the input embedding level
+    - paper_id: '2605.20683'
+      quote: which performs token pooling at an intermediate transformer layer
   - paper_id: '2607.11933'
     quote: followed by 4-bit quantization for efficient inference. The resulting model replaces the cross-encoder
     alternatives:
     - paper_id: '2607.11933'
       quote: adapting LLaMA 3 8B as a drop-in reranker in RAG pipelines, using LoRA adapters and 4-bit quantization
+    - paper_id: '2607.11933'
+      quote: We resolve both through a fine-tuning and quantization pipeline that produces a compact, accurate reranker from LLaMA 3 8B
+    - paper_id: '2607.11933'
+      quote: We fine-tune LLaMA 3 8B [5] as a reranker using the Unsloth framework with LoRA adapters. The model is initialized in 4-bit precision
   reviewed: true
 - id: q30
   kind: comparison
@@ -402,6 +429,11 @@
     quote: an advanced RAG pipeline that incorporates a relevance check and query refinement
   - paper_id: '2608.01468'
     quote: conditional weak-question recovery strategy that applies semantic expansion, relationship-aware augmentation, and selective result merging
+    alternatives:
+    - paper_id: '2608.01468'
+      quote: we introduced a conditional weak-question recovery strategy that selectively revisited underperforming queries
+    - paper_id: '2608.01468'
+      quote: combines semantic query expansion, weak-question recovery, retrieval cleanup, and structured output validation
   reviewed: true
 - id: q31
   kind: concept
@@ -412,6 +444,9 @@
   evidence:
   - paper_id: '2112.07771'
     quote: High-dimensional embeddings suffer under IVF due the the curse of dimensionality, thus compact embeddings are important
+    alternatives:
+    - paper_id: '2112.07771'
+      quote: produces more compact vectors, and is more amenable to approximate search
   reviewed: true
 - id: q32
   kind: concept
@@ -455,6 +490,9 @@
   evidence:
   - paper_id: '2407.13193'
     quote: The key challenge of indexing is making a good trade-off between search quality and search efficiency
+    alternatives:
+    - paper_id: '2407.13193'
+      quote: finding the optimal trade-off between retrieval efficiency and retrieval
   reviewed: true
 - id: q36
   kind: concept
@@ -478,6 +516,10 @@
     alternatives:
     - paper_id: '2409.13385'
       quote: 'the authors train two types of compressors: 1. Extractive Compressor'
+    - paper_id: '2409.13385'
+      quote: Contrastive learning is employed to train the extractive compressor enabling it to select key sentences effectively, while the abstractive compressor is distilled
+    - paper_id: '2407.01219'
+      quote: Recomp [23] has extractive and abstractive compressors. The extractive compressor selects useful sentences
   reviewed: true
 - id: q38
   kind: concept
@@ -521,6 +563,8 @@
     alternatives:
     - paper_id: '2604.22757'
       quote: a pool of 15 candidate documents containing exactly 2 gold documents and 13 topically related distractors
+    - paper_id: '2604.22757'
+      quote: Gold docs per example | 2 | 2; Distractor docs | 13 | 13
   reviewed: true
 - id: q42
   kind: exact
@@ -564,6 +608,9 @@
   evidence:
   - paper_id: '2605.08838'
     quote: reasoning difficulty is governed by graph structure, and validates the necessity of the reasoning graph check
+    alternatives:
+    - paper_id: '2605.08838'
+      quote: The difficulty of a multi-hop question is determined by its reasoning structure
   reviewed: true
 - id: q46
   kind: concept
@@ -611,6 +658,12 @@
     alternatives:
     - paper_id: '2604.22757'
       quote: a clean, structured retrieval benchmark derived from HotpotQA with verified gold-document indices
+    - paper_id: '2604.22757'
+      quote: Derived from HotpotQA (Yang et al., 2018) (distractor setting), StratRAG comprises 2,200 examples
+    - paper_id: '2604.22757'
+      quote: a structured multi-hop retrieval evaluation dataset derived from HotpotQA
+    - paper_id: '2604.22757'
+      quote: StratRAG is derived from the HotpotQA dataset (Yang et al., 2018)
   reviewed: true
 - id: q50
   kind: comparison
@@ -624,6 +677,10 @@
     alternatives:
     - paper_id: '2212.03533'
       quote: we mine and assemble CCPairs, a large high-quality text pair dataset from web sources
+    - paper_id: '2212.03533'
+      quote: We construct the CCPairs dataset by combining various semi-structured data sources such as CommunityQA, Common Crawl and Scientific papers
+    - paper_id: '2212.03533'
+      quote: learn from a large-scale text pair dataset we harvest from heterogeneous data sources across the web
   - paper_id: '2403.20327'
     quote: Gecko is trained on an LLM-generated synthetic dataset FRet that contains LLM-ranked positives and negatives
     alternatives:
@@ -631,6 +688,10 @@
       quote: generating synthetic data for training multi-task text embedding models, leveraging the power of LLMs through a two-step distillation process
     - paper_id: '2403.20327'
       quote: queries are generated from LLMs, and their positive and negative passages are mined by LLMs
+    - paper_id: '2403.20327'
+      quote: Our two-step distillation process begins with generating diverse, synthetic paired data using an LLM
+    - paper_id: '2403.20327'
+      quote: create a novel fine-tuning dataset for a diverse set of downstream tasks via a two-step LLM distillation
   reviewed: true
 - id: u01
   kind: unanswerable
