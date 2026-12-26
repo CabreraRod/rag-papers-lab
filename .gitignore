@@ -1,5 +1,7 @@
-data/
+/data/
 .env
 .venv/
 __pycache__/
 .superpowers/
+site/models/
+node_modules/

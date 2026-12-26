@@ -1,0 +1,57 @@
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest -q -m "not integration"
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: node --test "tests/site/*.test.mjs"
+
+  # Needs Settings > Pages > Source set to "GitHub Actions".
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [python, site]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # Built here instead of stored in git: 77 MB that rarely change.
+      - uses: actions/cache@v6.1.0
+        id: models
+        with:
+          path: site/models
+          key: models-${{ hashFiles('scripts/build_browser_models.py', 'site/data/*.json', 'src/rag/embeddings.py', 'src/rag/rerank.py', 'uv.lock') }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: steps.models.outputs.cache-hit != 'true'
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: uv run --locked --with onnx==1.24.0 --with onnxruntime==1.32.0 scripts/build_browser_models.py
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5.0.1

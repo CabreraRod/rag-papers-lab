@@ -34,6 +34,7 @@ def test_search_orders_by_cosine_similarity(store):
 @pytest.mark.integration
 def test_chunks_are_read_back_identical(store):
     assert store.all_chunks() == CHUNKS
+    assert np.allclose(store.all_vectors(), VECTORS)
 
 
 @pytest.mark.integration

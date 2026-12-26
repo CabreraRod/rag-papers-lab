@@ -36,6 +36,7 @@ from rag.review import Verdict, pool, rescore, summary
 from rag.models import Chunk, Hit, Paper, Question
 from rag.questions import load_questions
 from rag.retrieval import RERANKED, Variant
+from rag.site import build_evaluation, write_site
 from rag.store import Store
 
 PAPERS = Path("corpus/papers.yaml")
@@ -44,6 +45,8 @@ QUESTIONS = Path("eval/questions.yaml")
 RUNS = Path("eval/runs")
 FROZEN = Path("eval/frozen.yaml")
 ANSWERS = Path("eval/answers")
+PUBLISHED_RUN = RUNS / "2026-12-22T051714.886Z.json"
+SITE_DATA = Path("site/data")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -133,6 +136,14 @@ def main(argv: list[str] | None = None) -> int:
     measure.add_argument("--b", type=float, default=0.75)
     measure.add_argument("--rrf-k", type=int, default=60)
     measure.set_defaults(run=_evaluate)
+
+    site = commands.add_parser("export-site", help="write the files the static site reads")
+    site.add_argument("--papers", type=Path, default=PAPERS)
+    site.add_argument("--cache", type=Path, default=HTML_CACHE)
+    site.add_argument("--questions", type=Path, default=QUESTIONS)
+    site.add_argument("--run", dest="run_file", type=Path, default=PUBLISHED_RUN)
+    site.add_argument("--out", type=Path, default=SITE_DATA)
+    site.set_defaults(run=_export_site)
 
     args = parser.parse_args(argv)
     try:
@@ -453,6 +464,25 @@ def _sha256(chunks: list[Chunk]) -> str:
     """Fingerprint of the indexed text, the same whatever order the chunks come in."""
     rows = sorted(astuple(chunk) for chunk in chunks)
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+
+def _export_site(args: argparse.Namespace) -> None:
+    run = load_run(args.run_file)
+    asked = {record.question_id for record in run.records}
+    questions = [q for q in _questions(args) if q.id in asked]
+    with open_engine(args.papers, rerank=False) as engine, Store() as store:
+        chunks = store.all_chunks()
+        retriever = engine.retriever
+
+        def rank_all(text: str, language: str) -> dict[str, list[str]]:
+            dense = retriever.store.search(retriever.embedder.embed_query(text), len(chunks))
+            ranked = {"bm25": retriever.bm25.search(text, len(chunks)), "dense": dense}
+            return {variant: [hit.chunk_id for hit in hits] for variant, hits in ranked.items()}
+
+        evaluation = build_evaluation(run, questions, chunks, rank_all)
+        write_site(args.out, list(engine.papers.values()), chunks, store.all_vectors(), evaluation)
+    print(f"Wrote {len(chunks)} passages and {len(questions)} questions to {args.out}")
 
 
 if __name__ == "__main__":

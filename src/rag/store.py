@@ -75,6 +75,11 @@ class Store:
         )
         return [Chunk(*row) for row in rows]
 
+    def all_vectors(self) -> np.ndarray:
+        """One row per chunk, in the order of `all_chunks`."""
+        rows = self._connection.execute("SELECT embedding FROM chunks ORDER BY id")
+        return np.array([row[0].to_numpy() for row in rows], dtype=np.float32)
+
     def search(self, vector: np.ndarray, k: int) -> list[Hit]:
         """Exact cosine search; a few thousand chunks need no approximate index."""
         rows = self._connection.execute(

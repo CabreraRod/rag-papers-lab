@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Browser parity</title>
+<p>Compares the small browser models with the published run. Serve the repository root and open this page.
+Add <code>?rerank=N</code> to re-rank N searches (each reads 20 passages).</p>
+<pre id="log"></pre>
+<script type="module">
+import { dense, rerankOrder } from "../../site/engine.js";
+import { embed, rerank } from "../../site/models.js";
+const log = (line) => { document.getElementById("log").textContent += `${line}\n`; };
+const get = (name) => fetch(`../../site/data/${name}`);
+const [corpus, evaluation] = await Promise.all(["corpus.json", "evaluation.json"].map(async (n) => (await get(n)).json()));
+const vectors = new Int8Array(await (await get("vectors.bin")).arrayBuffer());
+const searches = evaluation.questions.flatMap((q) => Object.entries(q.languages).map(([l, r]) => ({ id: `${q.id} ${l}`, right: q.right, question: q.text[l], ...r })));
+const shared = (a, b, n) => a.slice(0, n).filter((x) => b.slice(0, n).includes(x)).length / n;
+const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
+const fate = (ids, right) => { const i = ids.findIndex((x) => right.includes(x)); return i < 0 ? "lost" : i < 5 ? "top" : "low"; };
+try {
+  await embed("warm up");
+  let rows = [];
+  for (const s of searches) {
+    const t = performance.now();
+    const ids = dense(await embed(s.question), vectors).slice(0, 20).map((hit) => hit.id);
+    rows.push([shared(ids, s.lists.dense, 20), shared(ids, s.lists.dense, 5), +(ids[0] === s.lists.dense[0]), +(fate(ids, s.right) === fate(s.lists.dense, s.right)), performance.now() - t]);
+  }
+  const m = (i) => mean(rows.map((r) => r[i])).toFixed(3);
+  log(`dense, ${rows.length} searches: top 20 shared ${m(0)}, top 5 shared ${m(1)}, same first ${m(2)}, same fate ${m(3)}, ${Math.round(m(4))} ms each`);
+  rows = [];
+  await rerank("warm up", [{ id: 0, text: "warm up" }]);
+  const n = Number(new URLSearchParams(location.search).get("rerank") ?? 4);
+  const step = Math.max(1, Math.floor(searches.length / n));
+  for (const s of searches.filter((_, i) => i % step === 0).slice(0, n)) {
+    const scores = new Map(), t = performance.now();
+    await rerank(s.question, s.lists.hybrid.map((id) => ({ id, text: corpus.passages[id][2] })), { onScore: ({ id, value }) => scores.set(id, value) });
+    const ids = rerankOrder(s.lists.hybrid, scores), old = s.lists.hybrid_rerank;
+    rows.push([0, shared(ids, old, 5), +(ids[0] === old[0]), +(fate(ids, s.right) === fate(old, s.right)), performance.now() - t]);
+    document.title = `${rows.length} of ${n}`;
+  }
+  log(`rerank, ${rows.length} searches: top 5 shared ${m(1)}, same first ${m(2)}, same fate ${m(3)}, ${Math.round(m(4))} ms each`);
+} catch (error) { log(`failed: ${error.message}`); }
+log("DONE");
+</script>

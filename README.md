@@ -1,28 +1,38 @@
 # RAG Papers Lab
 
-**Ask a question in Spanish or English, and find the passage that answers it across 38 research papers about RAG.**
+**How deep does search bury the answer?** A retrieval system built from its parts, a test that
+shows where each part loses the right passage, and a live version that runs in your browser.
 
-Retrieval-augmented generation (RAG) lets a language model answer from documents
-it looks up instead of from memory. The answer can only be as good as the passages
-it finds, so this project focuses on that step: it builds the search piece by
-piece and **measures what each piece adds and what it costs**.
+**[Open the live site](https://cabrerarod.github.io/rag-papers-lab/)**
 
-Chunking, BM25, rank fusion and the evaluation metrics are written from scratch,
-without a RAG framework. The embedding and re-ranking models are open and
-pre-trained, and run on a laptop CPU.
+![Thirty questions, each a dot at the rank where every search step put its answer. One answer falls to rank 45 and is cut before the re-ranker](docs/images/site.jpg)
 
-| Working now | Next |
-|---|---|
-| Five search variants, compared in two languages | Review of 40 written answers |
-| Final test on 30 held-out questions | Online demo |
-| Answers with checked citations | |
-| Local web demo, in Spanish | |
+An assistant that answers from documents (RAG) can only use what its search finds. This project
+searches 38 research papers in English, with questions in Spanish or English. Chunking, BM25,
+rank fusion and the metrics are written from scratch, without a RAG framework.
 
-**Main result:** on questions kept aside until the end, hybrid search with re-ranking beat
-plain embeddings by 0.08 nDCG@10 (95% interval +0.01 to +0.17, both languages together),
-at the cost of about 3 seconds per question on a laptop CPU.
+## What it found
 
-![The Results tab of the demo, with the final scores of the five variants](docs/images/demo-results.jpg)
+**21 of 25 misses happened before the re-ranker read a word.** On 30 held-out questions in two
+languages, 25 of 60 searches left every right passage out of the top 5. In 21 of them none had
+reached the 20 candidates, so a better re-ranker could not have saved them. In 18, neither
+keywords nor embeddings had found it: the worst case ranks 1,028th of 1,915 by meaning. In the
+other 3, one of the two did find it and fusion dropped it.
+
+**The full search still beats embeddings alone**, by 0.08 nDCG@10 (95% interval +0.01 to +0.17,
+both languages together), at about 3 seconds per question on a laptop CPU.
+
+## What is different here
+
+- **It shows the failures.** You can follow each right passage through every step, including
+  the ones that were lost, and link to any of them.
+- **It runs on your device.** No server, no key, no cost. The two models take 75 MB
+  instead of the 236 MB of their usual 8-bit versions, by dropping word pieces of other languages.
+- **The browser is held to the published numbers.** Keyword search and fusion return the exact
+  published lists in 60 of 60 searches, checked by a test. The trimmed models are close, not
+  identical: search by meaning shares 89% of its top 20, and the right passage lands in the same
+  zone (top 5, top 20 or below) in 58 of 60. Given the published candidates, so does re-ranking
+  in 60 of 60.
 
 ## How it works
 
@@ -83,8 +93,8 @@ flowchart LR
 - **Each citation links to the sentence** in the paper, which the browser highlights.
 - **An answer cut short or refused is never shown as complete.** The passages still appear.
 
-The answers have been tested with a simulated Claude only. Their quality has not been
-measured yet.
+Answers run locally, not on the site. They have been tested with a simulated Claude only, and
+their quality has not been measured yet.
 
 ## The five variants
 
@@ -208,27 +218,29 @@ uv run rag evaluate
 
 `evaluate` prints every score by language, with its interval, and saves the run.
 
-To open the demo:
+To open the site locally, build the small models once and serve the folder:
 
 ```
-uv run streamlit run app/demo.py
+uv run --with onnx==1.24.0 --with onnxruntime==1.32.0 scripts/build_browser_models.py
+uv run python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Searching is free. Written answers use the Claude API, which charges for each one: about
-$0.03, an estimate not yet checked against real calls. Sign in with `ant auth login`, or
-copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. The demo then writes an answer
-when you press its button. In the terminal, `ask` shows the passages and the estimate, and
-calls Claude only with `--yes`:
+**Written answers** use the Claude API, which charges for each one: about $0.03, an estimate not
+yet checked against real calls. Sign in with `ant auth login`, or copy `.env.example` to `.env`
+and set `ANTHROPIC_API_KEY`. `ask` shows the passages and the estimate, and calls Claude only
+with `--yes`. A local page in Spanish does the same with a button:
 
 ```
 uv run rag ask "¿Qué es un cross-encoder?" --yes
+uv run streamlit run app/demo.py
 ```
 
 `download` waits 3 seconds between papers, to go easy on arXiv. `index` takes about
 5 minutes on a laptop CPU.
 
-Run the tests with `uv run pytest`. Add `-m "not integration"` to skip the ones that
-need the models or the database.
+Run the tests with `uv run pytest` and `node --test "tests/site/*.test.mjs"`. Add
+`-m "not integration"` to the first to skip the ones that need the models or the database.
+[AGENTS.md](AGENTS.md) has the rules and decisions to know before changing anything.
 
 ## Project layout
 
@@ -240,7 +252,9 @@ need the models or the database.
 | `src/rag/metrics.py`, `evaluate.py` | Scores, intervals and the results table |
 | `src/rag/answer.py` | Answers from Claude and the citation check |
 | `src/rag/review.py` | Blind label review and rescoring |
-| `app/demo.py` | The local demo |
+| `site/` | The live site: search engine, chart and data |
+| `src/rag/site.py`, `scripts/build_browser_models.py` | What the site needs, made from the index and models |
+| `app/demo.py` | The local page for written answers |
 | `corpus/papers.yaml` | The papers, with authors and licenses |
 | `eval/questions.yaml` | The 60 questions and their evidence |
 | `eval/runs/` | Every evaluation run, saved in full |
@@ -251,8 +265,12 @@ need the models or the database.
 The code is under the [MIT license](LICENSE). The papers keep their own licenses.
 
 Every paper is CC BY or CC BY-SA, checked against arXiv's metadata and credited in
-[corpus/papers.yaml](corpus/papers.yaml). Their full texts are downloaded from arXiv
-and are not stored here; the evaluation files include short quotes.
+[corpus/papers.yaml](corpus/papers.yaml). `site/data/corpus.json` holds their text, cleaned and
+split into passages, under the license of each paper. The site credits every one.
+
+The models are [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT)
+and [mmarco-mMiniLMv2](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1)
+(Apache 2.0), trimmed and rounded to 8 bits for the site. The typeface is Alegreya Sans (OFL).
 
 ## How it was built
 

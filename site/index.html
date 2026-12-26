@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Papers Lab: how deep does search bury the answer?</title>
+<meta name="description" content="Follow the right passage through keyword search, embeddings, rank fusion and re-ranking, on 30 held-out questions. Then search 38 RAG papers in your own browser.">
+<meta name="theme-color" content="#f2e2ae" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a2718" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23a9d4e4'/><rect y='15' width='32' height='17' fill='%23eef5f7'/><path d='M8 8C16 8 15 24 24 24' fill='none' stroke='%23a5135c' stroke-width='3'/><circle cx='24' cy='24' r='4.5' fill='%23a5135c'/></svg>">
+<link rel="preload" href="fonts/alegreya-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="land">
+  <nav aria-label="Main">
+    <strong>RAG Papers Lab</strong>
+    <a href="#try">Try a question</a>
+    <a href="#steps">Results</a>
+    <a href="https://github.com/CabreraRod/rag-papers-lab">Code</a>
+  </nav>
+  <div class="opening">
+    <h1>How deep does search bury the answer?</h1>
+    <div>
+      <p>An assistant that answers from documents can only use what its search brings up. I built that search from its parts and gave it 30 questions with a known answer. Each dot is one of those answers: pick one and follow it down.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="chart" aria-label="Where each step ranked the right passage">
+    <div class="plot">
+      <svg id="figure" role="img" aria-labelledby="outcome"></svg>
+      <p id="hint" role="presentation" hidden></p>
+    </div>
+    <aside>
+      <fieldset id="language">
+        <legend>Ask in</legend>
+        <label><input type="radio" name="language" value="en" checked>English</label>
+        <label><input type="radio" name="language" value="es">Spanish</label>
+      </fieldset>
+      <div class="stepper">
+        <button id="previous" type="button" aria-label="Previous question">←</button>
+        <span id="position"></span>
+        <button id="next" type="button" aria-label="Next question">→</button>
+      </div>
+      <div id="reading" aria-live="polite">
+        <h2 id="question"></h2>
+        <p id="story"></p>
+        <figure>
+          <blockquote id="quote"></blockquote>
+          <figcaption id="source"></figcaption>
+        </figure>
+        <details>
+          <summary>What came up instead</summary>
+          <ol id="shown"></ol>
+        </details>
+      </div>
+    </aside>
+    <p id="outcome"></p>
+  </section>
+
+  <section class="finding">
+    <h2 id="finding"></h2>
+    <div id="finding-text"></div>
+    <details>
+      <summary>All 30 questions as a table</summary>
+      <div class="scroll"><table id="all"></table></div>
+    </details>
+  </section>
+
+  <section id="try">
+    <div class="intro">
+      <h2>Try your own question</h2>
+      <p>The same search runs here, on your device. Nothing you type is sent anywhere. The papers are in English; you can ask in Spanish too. Search always returns something, even when no paper has the answer.</p>
+    </div>
+    <form id="search">
+      <label for="ask">Your question about RAG</label>
+      <div class="field">
+        <input id="ask" name="ask" type="search" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="What is the ideal chunk size?" required>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+    <div id="load" class="load" hidden>
+      <p id="load-text"></p>
+      <button type="button" id="load-models">Load models (77 MB)</button>
+    </div>
+    <p id="progress"></p>
+    <p id="status" class="unseen" role="status"></p>
+    <ol id="results"></ol>
+    <button type="button" id="more" hidden>Show all 20</button>
+  </section>
+
+  <section id="steps">
+    <div class="intro">
+      <h2>What each step is worth</h2>
+      <p>nDCG@10 is 1 when the right passages come first, and 0 when none is in the top 10. The 95% interval comes from 30 questions: where two overlap widely, the difference may be chance.</p>
+    </div>
+    <div class="scroll"><table id="scores"></table></div>
+    <p id="paired"></p>
+  </section>
+
+  <section class="limits">
+    <h2>Read this before trusting the numbers</h2>
+    <ul>
+      <li>30 questions is few. The settings were frozen before these were ever searched, and the published run happened once.</li>
+      <li>Claude drafted the questions from the papers and screened for missing labels. I checked them, without a second reviewer. A passage counts as right when it holds a labelled quote, so some good passages may be marked wrong.</li>
+      <li>When several passages hold the answer, each step shows the one it placed best. It is not always the same one.</li>
+      <li>Ranks below 20 were computed after the published run, to explain its failures. No setting was changed because of them.</li>
+      <li>Your browser runs smaller copies of the models: 8-bit weights and 40,000 word pieces of the original 250,000. In 58 of 60 test searches by meaning they left the right passage in the same zone as the published run.</li>
+    </ul>
+    <p><a href="https://github.com/CabreraRod/rag-papers-lab">Read the code, the method and every run on GitHub</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Built by <a href="https://github.com/CabreraRod">CabreraRod</a> with Claude Code. The code is MIT.</p>
+  <details>
+    <summary>The 38 papers and their licenses</summary>
+    <p>Passages are cleaned text split from the papers below, each under the license shown.</p>
+    <ul id="papers"></ul>
+  </details>
+</footer>
+<noscript><p class="land">This page draws its chart and runs its search with JavaScript. The results are also in the README on GitHub.</p></noscript>
+</body>
+</html>
