@@ -1,0 +1,8 @@
+[server]
+address = "localhost"  # the page can spend API credit, so other computers must not reach it
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

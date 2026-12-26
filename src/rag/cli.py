@@ -16,7 +16,17 @@ import yaml
 from dotenv import load_dotenv
 
 from rag import corpus, ingest
-from rag.answer import DEFAULT_MODEL, Answer, Answerer, AnswerUnavailable, Citation, Part, estimate_cost
+from rag.answer import (
+    DEFAULT_MODEL,
+    EXPECTED_TOKENS,
+    Answer,
+    Answerer,
+    AnswerUnavailable,
+    Citation,
+    Part,
+    estimate_cost,
+    numbered,
+)
 from rag.chunking import chunk_sections
 from rag.embeddings import Embedder
 from rag.engine import INDEX_HINT, Passage, open_engine, with_context
@@ -33,8 +43,6 @@ QUESTIONS = Path("eval/questions.yaml")
 RUNS = Path("eval/runs")
 FROZEN = Path("eval/frozen.yaml")
 ANSWERS = Path("eval/answers")
-# Tokens one answer is expected to use at most: 5 passages and instructions in, a short answer and some thinking out.
-EXPECTED_TOKENS = (2_500, 1_000)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -232,22 +240,12 @@ def _render(answer: Answer, passages: list[Passage]) -> str:
     """The answer with numbered citations, then one line per cited passage with its link."""
     if not answer.found:
         return f"{answer.text.strip()}\n\n(not found in the papers)"
-    numbers: dict[int, int] = {}  # passage position -> citation number, in order of first use
-    sources: list[tuple[int, str]] = []
-    text = ""
-    for part in answer.parts:
-        marks = []
-        for citation in part.citations:
-            if citation.passage not in numbers:
-                numbers[citation.passage] = len(numbers) + 1
-                sources.append((citation.passage, citation.quote))
-            marks.append(f"[{numbers[citation.passage]}]")
-        text += part.text + (" " + "".join(dict.fromkeys(marks)) if marks else "")
-    lines = [text.strip(), ""]
-    for position, quote in sources:
-        passage = passages[position]
-        lines.append(f"[{numbers[position]}] {passage.paper.title}, {passage.chunk.section}")
-        lines.append(f"    {passage.url(quote)}")
+    text, citations = numbered(answer)
+    lines = [text, ""]
+    for number, citation in citations.items():
+        passage = passages[citation.passage]
+        lines.append(f"[{number}] {passage.paper.title}, {passage.chunk.section}")
+        lines.append(f"    {passage.url(citation.quote)}")
     return "\n".join(lines)
 
 

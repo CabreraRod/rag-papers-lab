@@ -127,6 +127,20 @@ def differences(run: Run, baseline: str = "dense") -> str:
     return f"nDCG@10 against {baseline}: {', '.join(parts)}"
 
 
+def extremes(
+    run: Run, before: str, after: str, language: str
+) -> tuple[tuple[Record, Record] | None, tuple[Record, Record] | None]:
+    """The question that gained most nDCG@10 between two variants and the one that lost most.
+
+    Either is None when no question gained, or none lost.
+    """
+    rows = {(r.question_id, r.variant): r for r in run.records if r.language == language}
+    pairs = [(r, rows[question, after]) for (question, variant), r in rows.items() if variant == before]
+    changes = [(new.ndcg_10 - old.ndcg_10, (old, new)) for old, new in pairs]
+    most, least = max(changes, key=lambda c: c[0]), min(changes, key=lambda c: c[0])
+    return (most[1] if most[0] > 0 else None), (least[1] if least[0] < 0 else None)
+
+
 def _interval(rows: list[Record], value: Callable[[Record], float]) -> str:
     values = [value(row) for row in rows]
     low, high = bootstrap_ci(values)

@@ -1,8 +1,13 @@
 """Reorder candidates with a cross-encoder, which reads question and passage together."""
 
-from sentence_transformers import CrossEncoder
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rag.models import Hit
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 RERANKING_MODEL = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 RERANKING_REVISION = "1427fd652930e4ba29e8149678df786c240d8825"
@@ -17,7 +22,11 @@ class Reranker:
     ):
         self.model_name = model_name
         self.revision = revision
-        self._model = model or CrossEncoder(model_name, revision=revision, device="cpu")
+        if model is None:
+            from sentence_transformers import CrossEncoder  # slow to import, so only when it is needed
+
+            model = CrossEncoder(model_name, revision=revision, device="cpu")
+        self._model = model
 
     def rerank(self, query: str, hits: list[Hit], texts: dict[str, str]) -> list[Hit]:
         if not hits:

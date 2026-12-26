@@ -4,7 +4,7 @@ import time
 from collections import defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, Protocol, get_args
 
 import numpy as np
@@ -33,6 +33,7 @@ class HitReranker(Protocol):
 class SearchResult:
     hits: list[Hit]
     timings_ms: dict[str, float]
+    before: list[Hit] = field(default_factory=list)  # the order re-ranking received, if it ran
 
 
 def rrf(rankings: list[list[Hit]], k: int = 60, limit: int = CANDIDATES) -> list[Hit]:
@@ -74,14 +75,15 @@ class Retriever:
 
         timings: dict[str, float] = {}
         with _timed(timings, "total"):
-            hits = self._run(query, variant, timings)
-        return SearchResult(hits, timings)
+            hits = self._run(query, RERANKED.get(variant, variant), timings)
+            before: list[Hit] = []
+            if variant in RERANKED:
+                before = hits
+                with _timed(timings, "rerank"):
+                    hits = self.reranker.rerank(query, before, self.rerank_texts)
+        return SearchResult(hits, timings, before)
 
     def _run(self, query: str, variant: Variant, timings: dict[str, float]) -> list[Hit]:
-        if variant in RERANKED:
-            hits = self._run(query, RERANKED[variant], timings)
-            with _timed(timings, "rerank"):
-                return self.reranker.rerank(query, hits, self.rerank_texts)
         if variant == "bm25":
             return self._keyword(query, timings)
         if variant == "dense":

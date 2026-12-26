@@ -13,9 +13,16 @@ pre-trained, and run on a laptop CPU.
 
 | Working now | Next |
 |---|---|
-| Paper download and license checks | Answers with citations |
-| Five search variants | Final test on 30 held-out questions |
-| Evaluation in two languages | Web demo |
+| Five search variants, compared in two languages | Review of 40 written answers |
+| Final test on 30 held-out questions | Online demo |
+| Answers with checked citations | |
+| Local web demo, in Spanish | |
+
+**Main result:** on questions kept aside until the end, hybrid search with re-ranking beat
+plain embeddings by 0.08 nDCG@10 (95% interval +0.01 to +0.17), at the cost of about
+3 seconds per question on a laptop CPU.
+
+![The Results tab of the demo, with the final scores of the five variants](docs/images/demo-results.jpg)
 
 ## How it works
 
@@ -31,7 +38,7 @@ flowchart LR
     style space fill:none,stroke:none
 ```
 
-**Search**, for every question (the dotted step comes next):
+**Search**, for every question (the dotted step runs only when an answer is requested):
 
 ```mermaid
 flowchart LR
@@ -56,6 +63,29 @@ flowchart LR
 5. **The cross-encoder** reads the question together with each of the 20
    candidates and reorders them. It is more precise, and much slower.
 
+## From passages to an answer
+
+Claude writes the answer from the 5 best passages of `dense_rerank`, the variant chosen
+before the final test.
+
+```mermaid
+flowchart LR
+    P["5 passages"] --> C["Claude"]
+    C --> V{"Is each quote<br/>in its passage?"}
+    V -->|"at least one is"| A["Answer with<br/>linked citations"]
+    V -->|"none is"| N["Not found in<br/>the papers"]
+    A ~~~ space["&nbsp;<br/>&nbsp;"]
+    style space fill:none,stroke:none
+```
+
+- **Citations are checked by the code.** A quote that is not in its passage is dropped.
+  An answer left without citations is shown as not found.
+- **Each citation links to the sentence** in the paper, which the browser highlights.
+- **An answer cut short or refused is never shown as complete.** The passages still appear.
+
+The answers have been tested with a simulated Claude only. Their quality has not been
+measured yet.
+
 ## The five variants
 
 Each variant adds or removes one piece, so its effect can be isolated.
@@ -73,33 +103,33 @@ flowchart LR
     CE2 --> O5(["5. hybrid_rerank"])
 ```
 
-## Preliminary results
+## Final results
 
-20 development questions, each asked in Spanish (es) and English (en). Scores go from
-0 to 1. These questions were also used to find and fix problems, so **this is not the
-final result**.
+30 held-out questions, each asked in Spanish (es) and English (en). Scores go from 0 to 1.
+The settings were frozen first, and the search ran once.
 
-| Variant | Recall@5 es / en | nDCG@10 es / en | Typical latency |
+| Variant | Recall@5 es / en | nDCG@10 es / en | Median latency |
 |---|---|---|---|
-| 1. `bm25` | 0.45 / 0.55 | 0.35 / 0.50 | 1 ms |
-| 2. `dense` | 0.70 / 0.75 | 0.70 / 0.66 | 30 to 90 ms |
-| 3. `hybrid` | 0.72 / 0.82 | 0.63 / 0.63 | 30 to 140 ms |
-| 4. `dense_rerank` | **0.90** / 0.80 | **0.79** / 0.72 | 1.5 to 3 s |
-| 5. `hybrid_rerank` | 0.80 / 0.80 | 0.72 / **0.75** | 1.6 to 4 s |
+| 1. `bm25` | 0.27 / 0.60 | 0.20 / 0.45 | 1 ms |
+| 2. `dense` | 0.48 / 0.53 | 0.40 / 0.45 | 0.1 s |
+| 3. `hybrid` | 0.42 / 0.50 | 0.36 / 0.50 | 0.1 s |
+| 4. `dense_rerank` | **0.50** / 0.55 | **0.50** / 0.48 | 3.2 s |
+| 5. `hybrid_rerank` | 0.48 / **0.62** | 0.49 / **0.53** | 2.7 s |
 
-Latency is the range of medians across runs on a laptop CPU (Core i7-1365U).
+Latency was measured on a laptop CPU (Core i7-1365U).
 
 Change in nDCG@10 against `dense`, paired by question, with 95% intervals:
 
 | Variant | Change | Interval | Clear difference? |
 |---|---|---|---|
-| `bm25` | -0.25 | -0.41 to -0.09 | Yes, worse |
-| `hybrid` | -0.05 | -0.15 to +0.05 | No |
-| `dense_rerank` | +0.08 | -0.04 to +0.20 | No |
-| `hybrid_rerank` | +0.05 | -0.06 to +0.18 | No |
+| `bm25` | -0.10 | -0.22 to +0.03 | No |
+| `hybrid` | +0.01 | -0.09 to +0.11 | No |
+| `dense_rerank` | +0.07 | -0.00 to +0.15 | Almost |
+| `hybrid_rerank` | +0.08 | +0.01 to +0.17 | Yes, better |
 
-Re-ranking has the best averages, but with 20 questions its advantage over plain
-embeddings could still be chance.
+These scores use labels completed after the run: the top 5 passages of every variant were
+reviewed without saying which variant found them, and 27 more were accepted as correct.
+[The full result](eval/final-result.md) shows the tables before and after that review.
 
 ## How it is evaluated
 
@@ -120,8 +150,8 @@ flowchart TB
   valid when the chunking changes. A passage counts as correct when it contains at
   least half of the quote as one unbroken run of words.
 - **The test questions are held back.** They were written from the papers, most of them
-  from randomly sampled passages, and have never been run through the search. The command
-  refuses to use them without an explicit `--final` flag.
+  from randomly sampled passages, and ran through the search once, at the end. The command
+  refuses to use them without an explicit `--final` flag and the frozen settings.
 - **Every score has a margin of error**, a 95% bootstrap interval. Variants are
   compared question by question.
 
@@ -133,18 +163,27 @@ flowchart TB
 
 ## What measuring taught
 
-- **Incomplete labels exaggerate differences.** Papers repeat their findings, so some
-  correct passages counted as misses. Reviewing the top results of the first four
-  variants added 20 accepted passages, and the lead of `hybrid_rerank` over `dense` fell
-  from 0.14 to 0.05. `dense_rerank` joined later, so a few of its results were never
-  reviewed, which can only lower its score.
+- **Re-ranking helps, but cannot recover what search missed.** On the final questions,
+  about 4 in 10 pieces of evidence were not among the 20 candidates.
+- **Incomplete labels can distort differences.** Papers repeat their findings, so some
+  correct passages counted as misses. On the development questions, accepting 20 more
+  passages cut the lead of `hybrid_rerank` over `dense` from 0.14 to 0.05. On the final
+  questions, completing labels raised every score and barely moved the differences.
 - **Function words cross languages.** In Spanish questions, "al" matched "et al." and
   "de" matched names such as "de Jong". Ignoring them raised BM25's Recall@20 in Spanish
   from 0.40 to 0.65, before the labels were completed.
 - **Tuning was not worth it.** Twelve combinations of BM25 and RRF parameters moved the
   average nDCG@10 of `hybrid` by 0.015 at most, so the defaults stayed.
-- **One question still defeats every variant:** what goes wrong when an answer is spread
-  over several passages.
+- **Adding the paper title and section to each chunk did not help.** On the development
+  questions, `dense_rerank` went from 0.76 to 0.70, a drop that could be chance, so the
+  simpler index stayed.
+
+## Known limits
+
+- With 30 test questions, the intervals are wide. Small differences cannot be told apart.
+- One person reviewed the labels, with proposals drafted by Claude.
+- Spanish questions search English papers, which is where keyword search is weakest.
+- The corpus is 38 open-license papers, so many questions about RAG have no answer in it.
 
 ## Run it
 
@@ -162,6 +201,21 @@ uv run rag evaluate
 
 `evaluate` prints every score by language, with its interval, and saves the run.
 
+To open the demo:
+
+```
+uv run streamlit run app/demo.py
+```
+
+Searching is free. Written answers use the Claude API, which charges for each one: about
+$0.03, estimated before sending. Sign in with `ant auth login`, or copy `.env.example` to
+`.env` and set `ANTHROPIC_API_KEY`. The demo then writes an answer when you press its
+button, and this command does the same in the terminal:
+
+```
+uv run rag ask "¿Qué es un cross-encoder?"
+```
+
 `download` waits 3 seconds between papers, to go easy on arXiv. `index` takes about
 5 minutes on a laptop CPU.
 
@@ -176,6 +230,9 @@ need the models or the database.
 | `src/rag/embeddings.py`, `store.py` | Vectors and Postgres |
 | `src/rag/bm25.py`, `retrieval.py`, `rerank.py` | The search variants |
 | `src/rag/metrics.py`, `evaluate.py` | Scores, intervals and the results table |
+| `src/rag/answer.py` | Answers from Claude and the citation check |
+| `src/rag/review.py` | Blind label review and rescoring |
+| `app/demo.py` | The local demo |
 | `corpus/papers.yaml` | The papers, with authors and licenses |
 | `eval/questions.yaml` | The 60 questions and their evidence |
 | `eval/runs/` | Every evaluation run, saved in full |

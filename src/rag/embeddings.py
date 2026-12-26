@@ -1,7 +1,13 @@
 """Turn text into vectors with a multilingual E5 model."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
-from sentence_transformers import SentenceTransformer
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 EMBEDDING_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
@@ -16,7 +22,11 @@ class Embedder:
     ):
         self.model_name = model_name
         self.revision = revision
-        self._model = model or SentenceTransformer(model_name, revision=revision, device="cpu")
+        if model is None:
+            from sentence_transformers import SentenceTransformer  # slow to import, so only when it is needed
+
+            model = SentenceTransformer(model_name, revision=revision, device="cpu")
+        self._model = model
 
     def embed_query(self, text: str) -> np.ndarray:
         return self._encode([f"query: {text}"])[0]

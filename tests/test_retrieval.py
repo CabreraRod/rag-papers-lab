@@ -95,3 +95,9 @@ def test_rerank_without_a_reranker_explains_what_is_missing(variant):
     retriever = Retriever(FakeEmbedder(), FakeStore(), BM25(CHUNKS), CHUNKS)
     with pytest.raises(ValueError, match="reranker"):
         retriever.search("retrieval", variant)
+
+
+def test_reranked_result_keeps_the_order_it_had_before(retriever):
+    result = retriever.search("retrieval", "dense_rerank")
+    assert [h.chunk_id for h in result.before] == ids(retriever.search("retrieval", "dense"))
+    assert retriever.search("retrieval", "dense").before == []

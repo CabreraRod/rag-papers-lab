@@ -1,10 +1,14 @@
 """Answers written by Claude from the retrieved passages, with citations the code checks."""
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-import anthropic
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from rag.engine import Passage
+
+if TYPE_CHECKING:
+    import anthropic
 
 DEFAULT_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -16,6 +20,9 @@ PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
 }
+
+# Rough input and output tokens of one answer, for estimates before spending.
+EXPECTED_TOKENS = (2_500, 1_000)
 
 SYSTEM = """\
 You answer questions about research papers on retrieval-augmented generation.
@@ -52,6 +59,25 @@ class Answer:
         return "".join(part.text for part in self.parts)
 
 
+def numbered(answer: Answer) -> tuple[str, dict[int, Citation]]:
+    """The text with [n] marks, and the first citation behind each number.
+
+    Passages are numbered in order of first use; several quotes from one share its number.
+    """
+    numbers: dict[int, int] = {}
+    first: dict[int, Citation] = {}
+    text = ""
+    for part in answer.parts:
+        marks = []
+        for citation in part.citations:
+            if citation.passage not in numbers:
+                numbers[citation.passage] = len(numbers) + 1
+                first[numbers[citation.passage]] = citation
+            marks.append(f"[{numbers[citation.passage]}]")
+        text += part.text + (" " + "".join(dict.fromkeys(marks)) if marks else "")
+    return text.strip(), first
+
+
 class AnswerUnavailable(Exception):
     """No usable answer; the message says why and, when it can, what to do."""
 
@@ -69,6 +95,8 @@ class Answerer:
         self.model = model
 
     def answer(self, question: str, passages: list[Passage]) -> Answer:
+        import anthropic  # slow to import, so only when an answer is asked for
+
         try:
             client = self._client or anthropic.Anthropic()
             response = client.beta.messages.create(**self._request(question, passages))
@@ -127,6 +155,8 @@ def _checked(citations: list, passages: list[Passage]) -> list[Citation]:
 
 
 def _explain(error: anthropic.AnthropicError) -> str:
+    import anthropic
+
     # Most specific first: several of these classes inherit from the later ones.
     if isinstance(error, anthropic.CredentialsError):
         return "no Claude API credentials. Run `ant auth login`, or set ANTHROPIC_API_KEY in .env"

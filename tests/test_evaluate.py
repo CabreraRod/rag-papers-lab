@@ -1,6 +1,7 @@
 import pytest
 
 from rag.evaluate import (
+    extremes,
     Record,
     Run,
     differences,
@@ -115,3 +116,21 @@ def test_p95_is_the_nearest_rank_and_not_the_maximum():
         for i in range(1, 21)
     ]
     assert to_markdown(Run("now", {}, records)).endswith("| 10 | 19 |")
+
+
+def test_extremes_finds_where_a_piece_helped_and_hurt_most():
+    def row(question, variant, ndcg, language="es"):
+        return Record(question, language, variant, [], 0, 0, 0, ndcg, {"total": 1.0})
+
+    rows = [row("q1", "dense", 0.2), row("q1", "dense_rerank", 0.9), row("q2", "dense", 0.8),
+            row("q2", "dense_rerank", 0.5), row("q3", "dense", 0.4), row("q3", "dense_rerank", 0.4),
+            row("q3", "dense_rerank", 1.0, "en"), row("q3", "dense", 0.0, "en")]
+    helped, hurt = extremes(Run("now", {}, rows), "dense", "dense_rerank", "es")
+    assert [r.question_id for r in helped] == ["q1", "q1"]
+    assert [(r.question_id, r.variant) for r in hurt] == [("q2", "dense"), ("q2", "dense_rerank")]
+
+
+def test_extremes_is_none_when_a_piece_never_hurt():
+    rows = [Record("q1", "es", v, [], 0, 0, 0, n, {"total": 1.0}) for v, n in (("dense", 0.1), ("hybrid", 0.2))]
+    helped, hurt = extremes(Run("now", {}, rows), "dense", "hybrid", "es")
+    assert helped is not None and hurt is None
