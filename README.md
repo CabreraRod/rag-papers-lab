@@ -19,8 +19,8 @@ pre-trained, and run on a laptop CPU.
 | Local web demo, in Spanish | |
 
 **Main result:** on questions kept aside until the end, hybrid search with re-ranking beat
-plain embeddings by 0.08 nDCG@10 (95% interval +0.01 to +0.17), at the cost of about
-3 seconds per question on a laptop CPU.
+plain embeddings by 0.08 nDCG@10 (95% interval +0.01 to +0.17, both languages together),
+at the cost of about 3 seconds per question on a laptop CPU.
 
 ![The Results tab of the demo, with the final scores of the five variants](docs/images/demo-results.jpg)
 
@@ -127,8 +127,14 @@ Change in nDCG@10 against `dense`, paired by question, with 95% intervals:
 | `dense_rerank` | +0.07 | -0.00 to +0.15 | Almost |
 | `hybrid_rerank` | +0.08 | +0.01 to +0.17 | Yes, better |
 
-These scores use labels completed after the run: the top 5 passages of every variant were
-reviewed without saying which variant found them, and 27 more were accepted as correct.
+The gain of `hybrid_rerank` is clear in Spanish (+0.09, from +0.02 to +0.18) but not in
+English alone (+0.07, from -0.03 to +0.18). The intervals are not corrected for making four
+comparisons.
+
+These scores use labels completed after the run. Claude screened the 502 unlabeled passages
+that any variant had put in its top 5, without seeing which one, and proposed 27 that could
+answer. The author accepted all 27. Of the passages from other papers, 291 were screened by
+their opening lines only, so some correct ones may still be missing.
 [The full result](eval/final-result.md) shows the tables before and after that review.
 
 ## How it is evaluated
@@ -181,7 +187,8 @@ flowchart TB
 ## Known limits
 
 - With 30 test questions, the intervals are wide. Small differences cannot be told apart.
-- One person reviewed the labels, with proposals drafted by Claude.
+- Claude drafted the questions and screened the missing labels. One person, the author,
+  approved them, without a second reviewer.
 - Spanish questions search English papers, which is where keyword search is weakest.
 - The corpus is 38 open-license papers, so many questions about RAG have no answer in it.
 
@@ -208,12 +215,13 @@ uv run streamlit run app/demo.py
 ```
 
 Searching is free. Written answers use the Claude API, which charges for each one: about
-$0.03, estimated before sending. Sign in with `ant auth login`, or copy `.env.example` to
-`.env` and set `ANTHROPIC_API_KEY`. The demo then writes an answer when you press its
-button, and this command does the same in the terminal:
+$0.03, an estimate not yet checked against real calls. Sign in with `ant auth login`, or
+copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. The demo then writes an answer
+when you press its button. In the terminal, `ask` shows the passages and the estimate, and
+calls Claude only with `--yes`:
 
 ```
-uv run rag ask "¿Qué es un cross-encoder?"
+uv run rag ask "¿Qué es un cross-encoder?" --yes
 ```
 
 `download` waits 3 seconds between papers, to go easy on arXiv. `index` takes about

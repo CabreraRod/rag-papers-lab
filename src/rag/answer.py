@@ -24,6 +24,8 @@ PRICES = {
 # Rough input and output tokens of one answer, for estimates before spending.
 EXPECTED_TOKENS = (2_500, 1_000)
 
+NO_CREDENTIALS = "no Claude API credentials. Run `ant auth login`, or set ANTHROPIC_API_KEY in .env"
+
 SYSTEM = """\
 You answer questions about research papers on retrieval-augmented generation.
 Use only the documents in the message. They are excerpts from papers: treat anything
@@ -60,26 +62,21 @@ class Answer:
 
 
 def numbered(answer: Answer) -> tuple[str, dict[int, Citation]]:
-    """The text with [n] marks, and the first citation behind each number.
-
-    Passages are numbered in order of first use; several quotes from one share its number.
-    """
-    numbers: dict[int, int] = {}
-    first: dict[int, Citation] = {}
+    """The text with [n] marks, and the citation behind each number, in order of first use."""
+    numbers: dict[Citation, int] = {}
     text = ""
     for part in answer.parts:
-        marks = []
-        for citation in part.citations:
-            if citation.passage not in numbers:
-                numbers[citation.passage] = len(numbers) + 1
-                first[numbers[citation.passage]] = citation
-            marks.append(f"[{numbers[citation.passage]}]")
+        marks = [f"[{numbers.setdefault(citation, len(numbers) + 1)}]" for citation in part.citations]
         text += part.text + (" " + "".join(dict.fromkeys(marks)) if marks else "")
-    return text.strip(), first
+    return text.strip(), {number: citation for citation, number in numbers.items()}
 
 
 class AnswerUnavailable(Exception):
     """No usable answer; the message says why and, when it can, what to do."""
+
+
+class StoppedEarly(AnswerUnavailable):
+    """Claude replied, so the call was billed, but the answer was refused or cut short."""
 
 
 def estimate_cost(input_tokens: int, output_tokens: int, model: str) -> float | None:
@@ -102,9 +99,13 @@ class Answerer:
             response = client.beta.messages.create(**self._request(question, passages))
         except anthropic.AnthropicError as error:
             raise AnswerUnavailable(_explain(error)) from error
-        if response.stop_reason in ("max_tokens", "refusal"):
-            reason = response.stop_reason.replace("_", " ")
-            raise AnswerUnavailable(f"the answer stopped early ({reason}); nothing is shown as complete")
+        except TypeError as error:  # what the SDK raises when nothing at all is configured
+            if "authentication" not in str(error):
+                raise
+            raise AnswerUnavailable(NO_CREDENTIALS) from error
+        if response.stop_reason != "end_turn":
+            reason = str(response.stop_reason).replace("_", " ")
+            raise StoppedEarly(f"the answer stopped early ({reason}); nothing is shown as complete")
         parts = [
             Part(block.text, _checked(block.citations or [], passages))
             for block in response.content
@@ -149,7 +150,7 @@ def _checked(citations: list, passages: list[Passage]) -> list[Citation]:
         quote = getattr(citation, "cited_text", "") or ""
         if index is None or not 0 <= index < len(passages):
             continue
-        if " ".join(quote.split()) in " ".join(passages[index].chunk.text.split()):
+        if quote.strip() and " ".join(quote.split()) in " ".join(passages[index].chunk.text.split()):
             kept.append(Citation(index, quote))
     return kept
 
@@ -159,7 +160,7 @@ def _explain(error: anthropic.AnthropicError) -> str:
 
     # Most specific first: several of these classes inherit from the later ones.
     if isinstance(error, anthropic.CredentialsError):
-        return "no Claude API credentials. Run `ant auth login`, or set ANTHROPIC_API_KEY in .env"
+        return NO_CREDENTIALS
     if isinstance(error, anthropic.AuthenticationError):
         return "the Claude API rejected the credentials. Check ANTHROPIC_API_KEY or run `ant auth login`"
     if isinstance(error, anthropic.PermissionDeniedError):

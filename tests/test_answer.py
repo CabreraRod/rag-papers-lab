@@ -6,7 +6,16 @@ import anthropic
 import httpx2
 import pytest
 
-from rag.answer import Answerer, AnswerUnavailable, Citation, estimate_cost
+from rag.answer import (
+    Answer,
+    Answerer,
+    AnswerUnavailable,
+    Citation,
+    Part,
+    StoppedEarly,
+    estimate_cost,
+    numbered,
+)
 from rag.engine import Passage
 from rag.models import Chunk, Paper
 
@@ -103,9 +112,9 @@ def test_fallback_markers_and_thinking_are_not_part_of_the_answer():
     assert answer.text == "Sí." and answer.model == "claude-opus-4-8"
 
 
-@pytest.mark.parametrize("stop", ["max_tokens", "refusal"])
+@pytest.mark.parametrize("stop", ["max_tokens", "refusal", "model_context_window_exceeded"])
 def test_incomplete_or_refused_answer_is_unavailable(stop):
-    with pytest.raises(AnswerUnavailable, match=stop.replace("_", " ")):
+    with pytest.raises(StoppedEarly, match=stop.replace("_", " ")):
         ask(reply(text("Half an ans"), stop=stop))
 
 
@@ -119,6 +128,7 @@ def test_passage_with_instructions_stays_inside_its_document_block():
 
 @pytest.mark.parametrize("error,hint", [
     (anthropic.CredentialsError("no credentials"), "ant auth login"),
+    (TypeError('"Could not resolve authentication method. Expected one of api_key...'), "ant auth login"),
     (http_error(anthropic.AuthenticationError, 401), "ANTHROPIC_API_KEY"),
     (http_error(anthropic.PaymentRequiredError, 402), "credit"),
     (http_error(anthropic.RateLimitError, 429), "later"),
@@ -133,3 +143,21 @@ def test_api_problems_explain_what_to_do(error, hint):
 def test_cost_estimate_uses_the_model_prices():
     assert estimate_cost(1_000_000, 100_000, "claude-opus-5-5") == pytest.approx(4 + 2)
     assert estimate_cost(1000, 1000, "an-unknown-model") is None
+
+
+def test_an_unrelated_type_error_is_not_blamed_on_the_credentials():
+    with pytest.raises(TypeError):
+        ask(error=TypeError("unexpected keyword"))
+
+
+def test_empty_quote_is_not_evidence():
+    answer, _ = ask(reply(text("Sí.", cite(0, " "))))
+    assert not answer.found
+
+
+def test_each_quote_has_its_own_number_and_repeats_share_it():
+    first, second, other = Citation(0, "one"), Citation(0, "two"), Citation(1, "three")
+    marked, citations = numbered(Answer(
+        [Part("A.", [first]), Part(" B.", [second]), Part(" C.", [other, first])], True, "m", 1, 1))
+    assert marked == "A. [1] B. [2] C. [3][1]"
+    assert citations == {1: first, 2: second, 3: other}

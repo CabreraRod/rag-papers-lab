@@ -55,6 +55,19 @@ def question_texts() -> dict[str, str]:
     return {entry["id"]: entry["text"]["es"] for entry in entries}
 
 
+@st.cache_data(show_spinner=False)
+def paid_answer(question: str, texts: tuple[str, ...], model: str, _passages: list) -> tuple[claude.Answer | None, str]:
+    """Ask Claude once per question and passages: a second click must not pay again.
+
+    Clicking twice restarts the page and loses what it had not stored yet; this cache keeps it.
+    Errors that were not billed are raised instead, so they can be retried.
+    """
+    try:
+        return claude.Answerer(model=model).answer(question, _passages), ""
+    except claude.StoppedEarly as error:
+        return None, str(error)
+
+
 def plain(text: str) -> str:
     """Show text from papers as it is, without letting it become formatting, links or images."""
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|$<>~:])", r"\\\1", " ".join(text.split()))
@@ -122,13 +135,16 @@ def _show_found() -> None:
         price = f"unos US\\${comma(cost, '.2f')}" if cost is not None else "consulta paga"
         if st.button(f"Escribir la respuesta con Claude ({price})"):
             with st.spinner("Claude está leyendo los fragmentos…"):
+                texts = tuple(passage.chunk.text for passage in passages)
                 try:
-                    st.session_state.answer = claude.Answerer(model=model).answer(found["question"], passages)
+                    answer, problem = paid_answer(found["question"], texts, model, passages)
                 except claude.AnswerUnavailable as error:
-                    st.warning("No se pudo escribir la respuesta. Abajo están los fragmentos encontrados.")
-                    st.caption(f"Motivo: {error}")
-            if "answer" in st.session_state:
+                    answer, problem = None, str(error)
+            if answer:
+                st.session_state.answer = answer
                 st.rerun()
+            st.warning("No se pudo escribir la respuesta. Abajo están los fragmentos encontrados.")
+            st.caption(f"Motivo: {problem}")
     numbers = _show_answer(st.session_state.answer, passages) if "answer" in st.session_state else {}
 
     st.markdown("#### Fragmentos encontrados")
@@ -137,16 +153,16 @@ def _show_found() -> None:
         "Los números muestran su puesto antes → después del re-ranking."
     )
     for rank, (passage, before) in enumerate(zip(passages, found["before"], strict=True), start=1):
-        mark = f"\\[{numbers[rank - 1]}\\] " if rank - 1 in numbers else ""
+        marks = "".join(f"\\[{number}\\]" for number in numbers.get(rank - 1, []))
         with st.container(border=True):
-            st.markdown(f"**{before or '–'} → {rank}** · {mark}[{plain(passage.paper.title)}]({passage.url()})")
+            st.markdown(f"**{before or '–'} → {rank}** · {marks}{' ' if marks else ''}[{plain(passage.paper.title)}]({passage.url()})")
             st.caption(plain(passage.chunk.section))
             with st.expander("Leer el fragmento", expanded=rank == 1):
                 st.markdown(plain(passage.chunk.text))
 
 
-def _show_answer(answer: claude.Answer, passages: list) -> dict[int, int]:
-    """Print the answer; return the citation number of each cited passage."""
+def _show_answer(answer: claude.Answer, passages: list) -> dict[int, list[int]]:
+    """Print the answer; return the citation numbers of each cited passage."""
     text, citations = claude.numbered(answer)
     safe = re.sub(r"([$\[\]<])", r"\\\1", text)  # no formulas, links or images
     if not answer.found:
@@ -163,7 +179,10 @@ def _show_answer(answer: claude.Answer, passages: list) -> dict[int, int]:
     cost = claude.estimate_cost(answer.input_tokens, answer.output_tokens, answer.model)
     price = f" · unos US\\${comma(cost, '.3f')}" if cost is not None else ""
     st.caption(f"{answer.model}{price}")
-    return {citation.passage: number for number, citation in citations.items()}
+    numbers: dict[int, list[int]] = {}
+    for number, citation in citations.items():
+        numbers.setdefault(citation.passage, []).append(number)
+    return numbers
 
 
 def results_page() -> None:

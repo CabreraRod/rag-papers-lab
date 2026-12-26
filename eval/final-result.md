@@ -5,8 +5,10 @@ The 30 `test` questions were held out until this run. All settings were frozen f
 It was committed before its details were read.
 
 The labels list the passages known to answer each question. They were incomplete, so
-the top 5 passages of every variant were pooled, shown without the variant that found
-them, and judged. The author accepted 27 more passages as valid answers. The second
+the unlabeled passages in the top 5 of every variant were pooled, without saying which
+variant found them. Claude screened the 502 and proposed 27, and the author accepted all
+27. It read the 211 from the papers that hold the evidence in full, and the 291 from other
+papers by their first 190 characters, so some correct ones may still be missing. The second
 table rescores the same saved results with those labels (`eval/runs/2026-12-22T051714.886Z.json`).
 Nothing was searched again.
 
@@ -54,8 +56,11 @@ nDCG@10 against dense: bm25 -0.10 [-0.22, +0.03], hybrid +0.01 [-0.09, +0.11], d
 - **Completing labels raised every score** (dense nDCG@10 from 0.33/0.36 to 0.40/0.45)
   but barely moved the differences. The missing labels hid good results from all
   variants about equally.
-- **Scores are lower than on the dev questions.** The test questions were written from
-  random passages, not from abstracts, so they ask about narrower details.
+- **The gain is clear in Spanish, not in English alone.** `hybrid_rerank` gains +0.09
+  [+0.02, +0.18] in Spanish and +0.07 [-0.03, +0.18] in English. No interval here is
+  corrected for comparing four variants.
+- **Scores are lower than on the dev questions.** Most test questions were written from
+  random passages instead of abstracts, so they ask about narrower details.
 - **Recall@20 is about 0.6.** About 4 in 10 pieces of evidence are not among the
   first 20 results, and re-ranking cannot bring back what search never found.
 - **Keyword search is weak in Spanish** (0.20 against 0.45 in English), because the

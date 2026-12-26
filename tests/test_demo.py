@@ -8,7 +8,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag import answer, engine
-from rag.answer import Answer, AnswerUnavailable, Citation, Part
+from rag.answer import Answer, AnswerUnavailable, Citation, Part, StoppedEarly
 from rag.engine import Passage
 from rag.models import Chunk, Hit, Paper
 from rag.retrieval import SearchResult
@@ -56,6 +56,7 @@ def demo(monkeypatch):
     monkeypatch.delenv("RAG_ANSWER_MODEL", raising=False)
     FakeAnswerer.calls = 0
     st.cache_resource.clear()
+    st.cache_data.clear()
     return AppTest.from_file(str(DEMO), default_timeout=60).run()
 
 
@@ -151,3 +152,31 @@ def test_results_page_reads_the_final_run(demo):
 def test_an_example_searches_with_one_click(demo):
     app = button(demo, "¿Para qué sirve la constante k=60").click().run()
     assert "8 → 1" in shown(app) and app.text_input[0].value.startswith("¿Para qué sirve")
+
+
+@pytest.mark.parametrize("result", [
+    Answer([Part("Los papers no lo dicen.", [])], False, "claude-opus-5-5", 3000, 50),
+    StoppedEarly("the answer stopped early (refusal)"),
+])
+def test_a_paid_call_is_never_repeated_if_the_page_loses_it(demo, result):
+    """A second click makes Streamlit restart the page before it stores the answer."""
+    FakeAnswerer.result = result
+    app = write_answer(search(demo))
+    if "answer" in app.session_state:
+        del app.session_state["answer"]
+        app.run()
+    write_answer(app)
+    assert FakeAnswerer.calls == 1
+
+
+def test_a_failure_that_was_not_billed_can_be_retried(demo):
+    FakeAnswerer.result = AnswerUnavailable("no connection")
+    write_answer(write_answer(search(demo)))
+    assert FakeAnswerer.calls == 2
+
+
+def test_passage_lists_every_citation_number_that_points_to_it(demo):
+    FakeAnswerer.result = Answer(
+        [Part("A.", [Citation(0, "passage")]), Part(" B.", [Citation(0, "number 7")])], True, "claude-opus-5-5", 9, 9)
+    text = shown(write_answer(search(demo)))
+    assert "\\[1\\]\\[2\\] [A title]" in text and "text=number%207" in text

@@ -24,6 +24,7 @@ from rag.answer import (
     AnswerUnavailable,
     Citation,
     Part,
+    StoppedEarly,
     estimate_cost,
     numbered,
 )
@@ -85,10 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     search.add_argument("--top", type=int, default=5)
     search.set_defaults(run=_search)
 
-    ask = commands.add_parser("ask", help="answer a question with citations (calls the Claude API)")
+    ask = commands.add_parser("ask", help="answer a question with citations (with --yes, calls the Claude API)")
     ask.add_argument("question")
     ask.add_argument("--papers", type=Path, default=PAPERS)
     ask.add_argument("--frozen", type=Path, default=FROZEN)
+    ask.add_argument("--yes", action="store_true", help="confirm the spending shown without it")
     ask.set_defaults(run=_ask)
 
     batch = commands.add_parser(
@@ -219,9 +221,15 @@ def _ask(args: argparse.Namespace) -> None:
     with open_engine(args.papers, rerank=variant in RERANKED) as engine:
         passages = engine.passages(engine.search(args.question, variant).hits[:5])
     model = os.environ.get("RAG_ANSWER_MODEL", DEFAULT_MODEL)
+    if not args.yes:
+        print("These are the passages found:\n")
+        _print_passages(passages)
+        print(f"{_estimate(1, model)}. Nothing was sent: add --yes to get a written answer.")
+        return
     try:
         answer = Answerer(model=model).answer(args.question, passages)
     except AnswerUnavailable:
+        print("The answer could not be written. These are the passages found:\n")
         _print_passages(passages)
         raise
     _print_answer(answer, passages)
@@ -229,15 +237,19 @@ def _ask(args: argparse.Namespace) -> None:
 
 def _print_answer(answer: Answer, passages: list[Passage]) -> None:
     print(_render(answer, passages))
-    if not answer.found:
-        return
     cost = estimate_cost(answer.input_tokens, answer.output_tokens, answer.model)
     price = f", about ${cost:.3f}" if cost is not None else ""
     print(f"\n{answer.model}: {answer.input_tokens} input and {answer.output_tokens} output tokens{price}")
 
 
+def _estimate(calls: int, model: str) -> str:
+    cost = estimate_cost(*EXPECTED_TOKENS, model)
+    total = f"about ${cost * calls:.2f}" if cost is not None else "cost unknown for this model"
+    return f"{calls} call{'' if calls == 1 else 's'} to {model}, {total} (estimated)"
+
+
 def _render(answer: Answer, passages: list[Passage]) -> str:
-    """The answer with numbered citations, then one line per cited passage with its link."""
+    """The answer with numbered citations, then each citation with its link."""
     if not answer.found:
         return f"{answer.text.strip()}\n\n(not found in the papers)"
     text, citations = numbered(answer)
@@ -250,7 +262,6 @@ def _render(answer: Answer, passages: list[Passage]) -> str:
 
 
 def _print_passages(passages: list[Passage]) -> None:
-    print("The answer could not be written. These are the passages found:\n")
     for rank, passage in enumerate(passages, start=1):
         text = " ".join(passage.chunk.text.split())[:220]
         print(f"{rank}. {passage.chunk.id}  {passage.paper.title}, {passage.chunk.section}\n   {text}\n")
@@ -266,9 +277,7 @@ def _answer_all(args: argparse.Namespace) -> None:
     saved: dict[str, dict] = json.loads(store.read_text(encoding="utf-8")) if store.exists() else {}
     pending = [q for q in questions if q.id not in saved]
 
-    cost = estimate_cost(*EXPECTED_TOKENS, model)
-    total = f"about ${cost * len(pending):.2f}" if cost is not None else "cost unknown for this model"
-    print(f"{len(pending)} call{'' if len(pending) == 1 else 's'} to {model}, {total} (estimated)")
+    print(_estimate(len(pending), model))
     if pending and not args.yes:
         raise RuntimeError("nothing was sent. Run again with --yes to confirm the spending")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -280,20 +289,29 @@ def _answer_all(args: argparse.Namespace) -> None:
         for question in pending:
             text = question.text["es"]
             passages = engine.passages(engine.search(text, variant).hits[:5])
+            entry = {"question": text, "passages": [p.chunk.id for p in passages]}
             try:
                 answer = answerer.answer(text, passages)
+            except StoppedEarly as error:  # already billed: keep it, so a rerun does not pay again
+                saved[question.id] = {**entry, "stopped": str(error)}
+                _write_atomically(store, json.dumps(saved, ensure_ascii=False, indent=1))
+                print(f"{question.id}: {error}", file=sys.stderr)
+                continue
             except AnswerUnavailable as error:
                 print(f"{question.id}: {error}", file=sys.stderr)
                 failed += 1
                 continue
-            saved[question.id] = {"question": text, "passages": [p.chunk.id for p in passages], **asdict(answer)}
+            saved[question.id] = {**entry, **asdict(answer)}
             _write_atomically(store, json.dumps(saved, ensure_ascii=False, indent=1))
             print(f"{question.id}: {'answered' if answer.found else 'not found'}")
         _write_atomically(store, json.dumps(saved, ensure_ascii=False, indent=1))
         _write_answer_sheet(args.out / "review.md", questions, saved, engine)
 
-    verdicts = _verdicts(args.out / "verdicts.yaml", questions, saved)
-    print("\n" + summary(verdicts, [q for q in questions if q.id in saved]))
+    complete = {question_id: item for question_id, item in saved.items() if "stopped" not in item}
+    verdicts = _verdicts(args.out / "verdicts.yaml", questions, complete)
+    print("\n" + summary(verdicts, questions))
+    if stopped := len(saved) - len(complete):
+        print(f"{stopped} stopped early. They were billed; to pay for another try, delete them from {store}")
     if failed:
         raise RuntimeError(f"{failed} answers failed and were not saved; run the command again to retry them")
 
@@ -323,7 +341,8 @@ def _write_answer_sheet(path: Path, questions: list[Question], saved: dict[str, 
             continue
         item = saved[question.id]
         passages = engine.passages([Hit(chunk_id, 0.0) for chunk_id in item["passages"]])
-        lines += ["", f"## {question.id} ({question.split}): {item['question']}", "", _render(_stored_answer(item), passages)]
+        lines += ["", f"## {question.id} ({question.split}): {item['question']}", ""]
+        lines.append(item["stopped"] if "stopped" in item else _render(_stored_answer(item), passages))
         lines += ["", "<details><summary>Passages given to Claude</summary>", ""]
         for n, passage in enumerate(passages, start=1):
             lines.append(f"{n}. **{passage.paper.title}, {passage.chunk.section}**: {' '.join(passage.chunk.text.split())}")
@@ -344,6 +363,7 @@ def _verdicts(path: Path, questions: list[Question], saved: dict[str, dict]) -> 
     return [
         Verdict(e["question"], e["faithful"], e["citations_support"], abstained=not saved[e["question"]]["found"])
         for e in ordered
+        if e["question"] in saved
     ]
 
 

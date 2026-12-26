@@ -6,7 +6,7 @@ import yaml
 
 from rag import cli, engine, ingest
 from rag.cli import main
-from rag.answer import Answer, AnswerUnavailable, Citation, Part
+from rag.answer import Answer, AnswerUnavailable, Citation, Part, StoppedEarly
 from rag.evaluate import load_run
 from rag.models import Hit
 from tests_support import ARTICLE, paper_entry
@@ -227,7 +227,7 @@ def test_ask_numbers_citations_and_links_them(ask, capsys):
     FakeAnswerer.result = Answer(
         [Part("Mejora la precisión.", [Citation(0, "improves the precision")])], True, "claude-opus-5-5", 3000, 400
     )
-    assert main(["ask", "¿Qué mejora reranking?", *ask]) == 0
+    assert main(["ask", "¿Qué mejora reranking?", *ask, "--yes"]) == 0
     out = capsys.readouterr().out
     assert "Mejora la precisión. [1]" in out
     assert "[1] A title, 1 Intro" in out
@@ -237,13 +237,14 @@ def test_ask_numbers_citations_and_links_them(ask, capsys):
 
 def test_ask_says_when_nothing_was_found(ask, capsys):
     FakeAnswerer.result = Answer([Part("No está en los papers.", [])], False, "claude-opus-5-5", 3000, 50)
-    assert main(["ask", "¿Cuánto cuesta Pinecone?", *ask]) == 0
-    assert "not found in the papers" in capsys.readouterr().out
+    assert main(["ask", "¿Cuánto cuesta Pinecone?", *ask, "--yes"]) == 0
+    out = capsys.readouterr().out
+    assert "not found in the papers" in out and "about $0.013" in out
 
 
 def test_ask_shows_passages_when_the_api_fails(ask, capsys):
     FakeAnswerer.result = AnswerUnavailable("no Claude API credentials. Run `ant auth login`")
-    assert main(["ask", "¿Qué mejora reranking?", *ask]) == 1
+    assert main(["ask", "¿Qué mejora reranking?", *ask, "--yes"]) == 1
     captured = capsys.readouterr()
     assert "ant auth login" in captured.err
     assert "2401.00001:0000" in captured.out
@@ -303,3 +304,29 @@ def test_answer_all_refuses_an_index_other_than_frozen(answer_all, tmp_path, cap
     frozen.write_text(yaml.safe_dump({"retrieval": {"chunks_sha256": "other"}, "answer_variant": "dense_rerank"}))
     assert main(["answer-all", *answer_all, "--yes"]) == 1
     assert "chunks_sha256" in capsys.readouterr().err
+
+
+def test_ask_without_yes_shows_passages_and_the_estimate_but_sends_nothing(ask, capsys):
+    FakeAnswerer.asked = []
+    assert main(["ask", "¿Qué mejora reranking?", *ask]) == 0
+    out = capsys.readouterr().out
+    assert "2401.00001:0000" in out and "$0.03" in out and "--yes" in out
+    assert FakeAnswerer.asked == []
+
+
+def test_billed_answer_that_stopped_early_is_not_paid_again(answer_all, tmp_path, capsys):
+    FakeAnswerer.asked, FakeAnswerer.result = [], StoppedEarly("the answer stopped early (refusal)")
+    assert main(["answer-all", *answer_all, "--yes"]) == 0
+    assert main(["answer-all", *answer_all, "--yes"]) == 0
+    assert len(FakeAnswerer.asked) == 1
+    captured = capsys.readouterr()
+    assert "0 calls" in captured.out and "1 stopped early" in captured.out
+    assert "stopped early (refusal)" in (tmp_path / "answers" / "review.md").read_text(encoding="utf-8")
+
+
+def test_verdict_without_a_saved_answer_is_ignored(answer_all, tmp_path):
+    FakeAnswerer.result = CITED
+    (tmp_path / "answers").mkdir()
+    (tmp_path / "answers" / "verdicts.yaml").write_text("- {question: test, faithful: true, citations_support: true}")
+    FakeAnswerer.result = AnswerUnavailable("too many requests")
+    assert main(["answer-all", *answer_all, "--yes"]) == 1
