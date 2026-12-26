@@ -1,9 +1,10 @@
 // Wires the page: the chart and its reading, the live search, and the results table.
 import { BM25, CANDIDATES, SHOWN, dense, fate, fuse, rerankOrder } from "./engine.js";
 import { STEPS, drawFigure } from "./figure.js";
-import { MODEL_MB, embed, rerank } from "./models.js";
+import { embed, rerank } from "./models.js";
 import { isSaved } from "./saved.js";
-import { count, misses, story, tally } from "./story.js";
+import { misses, story, tally } from "./story.js";
+import { MODEL_MB, WORDS, pickLanguage } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...children) => {
@@ -17,11 +18,35 @@ const get = async (name) => {
   return response;
 };
 
+// ---- The language of the page ----
+
+const LANGUAGE = "page-language";
+let page = pickLanguage(location.search, localStorageOr(() => localStorage.getItem(LANGUAGE)), navigator.languages);
+let words = WORDS[page];
+
+/** Private windows may refuse to store anything. */
+function localStorageOr(use) {
+  try { return use(); } catch { return null; }
+}
+
+/** The fixed words. Everything else is written by the functions in `redraw`. */
+function translate() {
+  words = WORDS[page];
+  document.documentElement.lang = page;
+  document.title = words.title;
+  for (const element of document.querySelectorAll("[data-word]")) element.textContent = words[element.dataset.word];
+  for (const element of document.querySelectorAll("[data-label]")) element.setAttribute("aria-label", words[element.dataset.label]);
+  $("ask").placeholder = words[$("ask").dataset.example];
+  $(LANGUAGE).lang = page === "en" ? "es" : "en";
+  for (const input of document.querySelectorAll("#language input")) input.nextElementSibling.textContent = words.languages[input.value];
+}
+translate();
+
 let corpus, evaluation;
 try {
   [corpus, evaluation] = await Promise.all(["corpus.json", "evaluation.json"].map(async (name) => (await get(name)).json()));
 } catch (error) {
-  $("outcome").textContent = "The data could not be loaded. Reload the page to try again.";
+  $("outcome").textContent = words.broken;
   throw error;
 }
 const { papers, passages } = corpus;
@@ -32,17 +57,18 @@ const licenseOf = (paper) => {
   const [, name] = LICENSES.find(([pattern]) => pattern.test(paper.license));
   return `${name} ${paper.license.match(/(\d\.\d)/)[1]}`;
 };
-const authorsOf = ({ authors }) => (authors.length > 2 ? `${authors[0]} et al.` : authors.join(" and "));
+const authorsOf = ({ authors }) => (authors.length > 2 ? `${authors[0]} et al.` : authors.join(words.and));
 const paperOf = (id) => papers[passages[id][0]];
 /** Link to the paper; with a quote, the browser scrolls to it and highlights it. */
 const linkTo = (paper, quote) => make("a", {
   href: `https://arxiv.org/html/${paper.arxiv_id}v${paper.version}${quote ? `#:~:text=${encodeURIComponent(quote).replaceAll("-", "%2D")}` : ""}`,
   textContent: paper.title,
+  lang: "en",
 });
 
 // ---- The chart and its reading ----
 
-const state = { language: "en", selected: questions.find((question) => question.id === "q40") };
+const state = { language: page, selected: questions.find((question) => question.id === "q40") };
 const fromAddress = () => {
   const [id, language] = location.hash.slice(1).split("-");
   const found = questions.find((question) => question.id === id);
@@ -55,13 +81,14 @@ function hint(question, x, y) {
   $("hint").hidden = !question;
   if (!question) return;
   $("hint").textContent = question.text[state.language];
+  $("hint").lang = state.language;
   const space = $("figure").clientWidth;
   $("hint").style.left = `${Math.min(x + 14, space - Math.min(280, space))}px`;
   $("hint").style.top = `${y + 14}px`;
 }
 
 const paint = (animate) => drawFigure($("figure"), {
-  ...state, questions, last: passages.length, animate, onSelect: (question) => select({ selected: question }), onHover: hint,
+  ...state, questions, words, last: passages.length, animate, onSelect: (question) => select({ selected: question }), onHover: hint,
 });
 
 function read() {
@@ -69,25 +96,23 @@ function read() {
   const { ranks, lists } = question.languages[language];
   $("question").textContent = question.text[language].replaceAll("-", "\u2011"); // keeps "re-ranking" on one line
   $("question").lang = language;
-  $("position").textContent = `Question ${questions.indexOf(question) + 1} of ${questions.length}`;
-  $("story").textContent = story(ranks, passages.length);
+  $("position").textContent = words.position(questions.indexOf(question) + 1, questions.length);
+  $("story").textContent = story(ranks, passages.length, words.story);
   const paper = papers.find(({ arxiv_id }) => arxiv_id === question.source.paper);
   $("quote").textContent = question.source.quote;
-  $("source").replaceChildren("The answer is in ", linkTo(paper, question.source.quote), `, ${authorsOf(paper)}`);
+  $("source").replaceChildren(words.answerIn, linkTo(paper, question.source.quote), `, ${authorsOf(paper)}`);
   $("shown").replaceChildren(...lists.hybrid_rerank.slice(0, SHOWN).map((id) => {
     const right = question.right.includes(id);
-    const item = make("li", { className: right ? "right" : "" }, linkTo(paperOf(id)), `, ${passages[id][1] || "abstract"}`);
-    if (right) item.append(" ", make("b", { textContent: "right passage" }));
+    const item = make("li", { className: right ? "right" : "" }, linkTo(paperOf(id)), `, ${passages[id][1] || words.abstract}`);
+    if (right) item.append(" ", make("b", { textContent: words.rightPassage }));
     return item;
   }));
-  document.querySelector("#reading summary").textContent = fate(ranks.hybrid_rerank) === "top" ? "The five passages it returned" : "What came up instead";
+  document.querySelector("#reading summary").textContent = fate(ranks.hybrid_rerank) === "top" ? words.returned : words.instead;
   document.querySelector(`#language [value=${language}]`).checked = true;
 }
 
 function summarize() {
-  const { top, low, lost } = tally(questions, state.language);
-  const name = { en: "English", es: "Spanish" }[state.language];
-  $("outcome").textContent = `Asked in ${name}: ${count(top, "question")} ended with a right passage in the top ${SHOWN}, ${low} between ${SHOWN + 1} and ${CANDIDATES}, and ${lost} had every right passage cut before re-ranking.`;
+  $("outcome").textContent = words.outcome(state.language, tally(questions, state.language));
 }
 
 function select(change) {
@@ -106,17 +131,14 @@ $("language").addEventListener("change", ({ target }) => select({ language: targ
 addEventListener("hashchange", () => fromAddress() && select({}));
 
 function explain() {
-  const { searches, missed, cut, unfound, dropped } = misses(questions, ["en", "es"]);
-  $("finding").textContent = `${cut} of ${missed} misses happened before the re-ranker read a word`;
-  $("finding-text").replaceChildren(
-    make("p", { textContent: `Across both languages, ${missed} of ${searches} searches left every right passage out of the top ${SHOWN}. In ${cut} of them none made the list of ${CANDIDATES}, so no re-ranker could have saved it.` }),
-    make("p", { textContent: `The answer was always in the index. In ${unfound} of the ${cut}, neither keywords nor meaning had it in its top ${CANDIDATES}. In the other ${dropped}, one of them did and fusion dropped it.` }),
-  );
-  const columns = ["en", "es"].flatMap((language) => STEPS.map(({ key, name }) => ({ language, key, name })));
-  const head = make("thead", {}, make("tr", {}, make("th", { textContent: "Question", scope: "col" }), ...columns.map(({ language, name }) =>
-    make("th", { className: "number", scope: "col", textContent: `${name} (${language})` }))));
+  const found = misses(questions, ["en", "es"]);
+  $("finding").textContent = words.finding(found);
+  $("finding-text").replaceChildren(...words.findingText(found).map((text) => make("p", { textContent: text })));
+  const columns = ["en", "es"].flatMap((language) => STEPS.map((key) => ({ language, key })));
+  const head = make("thead", {}, make("tr", {}, make("th", { textContent: words.question, scope: "col" }), ...columns.map(({ language, key }) =>
+    make("th", { className: "number", scope: "col", textContent: `${words.steps[key]} (${language})` }))));
   const body = make("tbody", {}, ...questions.map((question) => {
-    const open = make("button", { type: "button", textContent: question.text.en });
+    const open = make("button", { type: "button", textContent: question.text[page] });
     open.addEventListener("click", () => {
       select({ selected: question });
       document.querySelector(".chart").scrollIntoView();
@@ -124,7 +146,7 @@ function explain() {
     return make("tr", {}, make("th", { scope: "row" }, open), ...columns.map(({ language, key }) => {
       const rank = question.languages[language].ranks[key];
       const zone = rank === null || rank > CANDIDATES ? "" : fate(rank);
-      return make("td", { className: `number ${zone}`, textContent: rank?.toLocaleString("en") ?? (key === "bm25" ? "no word" : "cut") });
+      return make("td", { className: `number ${zone}`, textContent: rank === null ? (key === "bm25" ? words.noWord : words.cut) : words.number(rank) });
     }));
   }));
   $("all").replaceChildren(head, body);
@@ -135,15 +157,16 @@ function explain() {
 const bm25 = new BM25(passages.map((passage) => passage[2]));
 let vectors;
 let agreed = false; // to the download
+let failed = false; // the last download
 let current; // the latest search; older ones stop drawing when it changes
 let expanded = false;
 
 function trail(search, id, place) {
-  const at = (ids) => (ids.includes(id) ? ids.indexOf(id) + 1 : `below ${CANDIDATES}`);
+  const at = (ids) => (ids.includes(id) ? ids.indexOf(id) + 1 : words.below);
   const line = (name, value) => make("div", {}, `${name} `, make("b", { textContent: value }));
-  const lines = [line("Keywords", at(search.keywords))];
-  if (search.meaning) lines.push(line("Meaning", at(search.meaning)), line("Fused", at(search.fused)));
-  if (search.scores.size) lines.push(search.scores.has(id) ? line("Re-ranked", place) : make("div", { textContent: "Not read yet" }));
+  const lines = [line(words.steps.bm25, at(search.keywords))];
+  if (search.meaning) lines.push(line(words.steps.dense, at(search.meaning)), line(words.steps.hybrid, at(search.fused)));
+  if (search.scores.size) lines.push(search.scores.has(id) ? line(words.steps.hybrid_rerank, place) : make("div", { textContent: words.unread }));
   return make("div", { className: "trail" }, ...lines);
 }
 
@@ -161,11 +184,11 @@ function show(search) {
     const [, section, text] = passages[id];
     const words = text.split(" ");
     const body = words.length <= 60
-      ? [make("p", { textContent: text })]
-      : [make("p", { textContent: `${words.slice(0, 45).join(" ")}…` }), make("details", { open: open.has(String(id)) }, make("summary", { textContent: "Read the whole passage" }), make("p", { textContent: text }))];
+      ? [make("p", { textContent: text, lang: "en" })]
+      : [make("p", { textContent: `${words.slice(0, 45).join(" ")}…`, lang: "en" }), make("details", { open: open.has(String(id)) }, make("summary", { textContent: words.whole }), make("p", { textContent: text, lang: "en" }))];
     const item = make("li", { className: search.scores.size && !search.scores.has(id) ? "unread" : "" },
       make("span", { className: "place", textContent: i + 1 }),
-      make("div", { className: "passage" }, ...body, make("div", { className: "source" }, linkTo(paper), `, ${section || "abstract"}. ${authorsOf(paper)}, ${licenseOf(paper)}`)),
+      make("div", { className: "passage" }, ...body, make("div", { className: "source" }, linkTo(paper), `, ${section || words.abstract}. ${authorsOf(paper)}, ${licenseOf(paper)}`)),
       trail(search, id, i + 1));
     item.dataset.id = id;
     return item;
@@ -184,38 +207,50 @@ function show(search) {
   $("more").hidden = expanded || ids.length <= SHOWN;
 }
 
-const say = (search, text) => { if (search === current) $("progress").textContent = text; };
+/** Kept as a name and its values, so a change of language can say it again. */
+const say = (search, ...message) => {
+  search.message = message;
+  if (search === current) $("progress").textContent = spoken(search);
+};
+const spoken = ({ message: [name, ...values] }) => words.progress[name](...values);
 /** Also read aloud, so only for the start and the end. */
-const announce = (search, text) => {
-  say(search, text);
-  if (search === current) $("status").textContent = text;
+const announce = (search, ...message) => {
+  say(search, ...message);
+  if (search === current) $("status").textContent = spoken(search);
 };
 // A download started by an earlier question also serves the current one.
 const downloading = (which) => ({
-  onProgress: (mb) => say(current, `Loading ${which}: ${Math.min(Math.round(mb), MODEL_MB)} of ${MODEL_MB} MB`),
+  onProgress: (mb) => say(current, which, Math.min(Math.round(mb), MODEL_MB)),
 });
 
 async function deepen(search) {
-  announce(search, "Searching by meaning…");
+  announce(search, "searching");
   vectors ??= new Int8Array(await (await get("vectors.bin")).arrayBuffer());
-  const vector = await embed(search.question, downloading("the meaning model"));
+  const vector = await embed(search.question, downloading("loadingMeaning"));
   if (search !== current) return;
   search.meaning = dense(vector, vectors).slice(0, CANDIDATES).map((hit) => hit.id);
   search.fused = fuse([search.meaning, search.keywords]).map((hit) => hit.id);
   show(search);
 
-  say(search, "Fused. Starting the re-ranker…");
+  say(search, "fused");
   const candidates = search.fused.map((id) => ({ id, text: passages[id][2] }));
   await rerank(search.question, candidates, {
-    ...downloading("the re-ranker"),
+    ...downloading("loadingReranker"),
     wanted: () => search === current,
     onScore: ({ id, value }) => {
       search.scores.set(id, value);
-      say(search, `The re-ranker has read ${search.scores.size} of ${candidates.length}`);
+      say(search, "reading", search.scores.size, candidates.length);
       show(search);
     },
   });
-  announce(search, `Done: found by keywords and meaning, fused, then all ${candidates.length} read by the re-ranker.`);
+  announce(search, "done", candidates.length);
+}
+
+/** Asks before downloading the models. */
+function offer() {
+  $("load-text").textContent = words.offer(current.keywords.length > 0);
+  $("load-models").textContent = failed ? words.again : words.load;
+  $("load").hidden = false;
 }
 
 async function run(search) {
@@ -224,10 +259,11 @@ async function run(search) {
     await deepen(search);
   } catch (error) {
     if (search !== current) return;
+    console.error(error);
     agreed = false;
-    announce(search, `${error.message} The results so far are still valid.`);
-    $("load-models").textContent = "Try again";
-    $("load").hidden = false;
+    failed = true;
+    announce(search, "failed");
+    offer();
   }
 }
 
@@ -244,9 +280,8 @@ $("search").addEventListener("submit", async (event) => {
   const go = agreed || (await isSaved("tokenizer.json", "embedder.onnx", "reranker.onnx"));
   if (search !== current) return;
   if (go) return run(search);
-  announce(search, keywords.length ? "Showing keyword matches." : "No keyword matches.");
-  $("load-text").textContent = `${keywords.length ? "" : "No passage shares a word with your question. "}To also search by meaning and re-rank, load the two language models once.`;
-  $("load").hidden = false;
+  announce(search, keywords.length ? "found" : "nothing");
+  offer();
 });
 $("load-models").addEventListener("click", () => {
   agreed = true;
@@ -256,42 +291,56 @@ $("more").addEventListener("click", () => { expanded = true; show(current); });
 
 // ---- Results table and papers ----
 
-const VARIANTS = {
-  bm25: ["Keywords", "BM25"],
-  dense: ["Meaning", "embeddings"],
-  hybrid: ["Fused", "both lists, RRF"],
-  dense_rerank: ["Meaning, re-ranked", "no keywords"],
-  hybrid_rerank: ["Fused, re-ranked", "the full search"],
-};
-const signed = (value) => `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(2)}`;
+const signed = (value) => `${value < 0 ? "−" : "+"}${words.decimal(Math.abs(value))}`;
 
 function results() {
-  const time = (ms) => (ms < 10 ? "under 10 ms" : `${(ms / 1000).toFixed(1)} s`);
+  const time = (ms) => (ms < 10 ? words.instant : `${words.decimal(ms / 1000, 1)} s`);
   $("scores").replaceChildren(
-    make("thead", {}, make("tr", {}, ...["Search", "Asked in", "nDCG@10, from 0 to 1", "Score", "95% interval", "Time per question"].map((text, i) =>
+    make("thead", {}, make("tr", {}, ...words.columns.map((text, i) =>
       make("th", { textContent: text, scope: "col", className: i > 2 ? "number" : i === 2 ? "track" : "" })))),
-    make("tbody", {}, ...Object.entries(VARIANTS).flatMap(([key, [name, method]]) => ["en", "es"].map((language, i) => {
+    make("tbody", {}, ...Object.entries(words.variants).flatMap(([key, [name, method]]) => ["en", "es"].map((language, i) => {
       const { ndcg_10: [mean, low, high], median_ms: ms } = evaluation.scores[key][language];
       const bar = make("div", { className: "interval" },
         make("i", { style: `left:${low * 100}%;width:${(high - low) * 100}%` }), make("b", { style: `left:${mean * 100}%` }));
       const row = make("tr", {});
       if (!i) row.append(make("th", { scope: "rowgroup", rowSpan: 2 }, name, make("small", { textContent: method })));
-      row.append(make("td", { textContent: language === "en" ? "English" : "Spanish" }), make("td", { className: "track" }, bar),
-        make("td", { className: "number", textContent: mean.toFixed(2) }), make("td", { className: "number", textContent: `${low.toFixed(2)} to ${high.toFixed(2)}` }), make("td", { className: "number", textContent: time(ms) }));
+      row.append(make("td", { textContent: words.languages[language] }), make("td", { className: "track" }, bar),
+        make("td", { className: "number", textContent: words.decimal(mean) }), make("td", { className: "number", textContent: words.range(words.decimal(low), words.decimal(high)) }), make("td", { className: "number", textContent: time(ms) }));
       return row;
     }))),
   );
   const [mean, low, high] = evaluation.against_dense.hybrid_rerank;
-  $("paired").textContent = `Compared question by question, the full search beats meaning alone by ${signed(mean)} (95% interval ${signed(low)} to ${signed(high)}, both languages together). It is the only variant whose interval stays clear of zero, and it costs seconds instead of a tenth of one, on a laptop CPU.`;
+  $("paired").textContent = words.paired(signed(mean), signed(low), signed(high));
 }
 
-$("papers").replaceChildren(...papers.map((paper) => make("li", {}, linkTo(paper), `. ${authorsOf(paper)}. `, make("a", { href: paper.license.replace("http:", "https:"), textContent: licenseOf(paper) }))));
+const credit = () => $("papers").replaceChildren(...papers.map((paper) => make("li", {}, linkTo(paper), `. ${authorsOf(paper)}. `, make("a", { href: paper.license.replace("http:", "https:"), textContent: licenseOf(paper) }))));
+
+/** Everything written by code, in the language of the page. */
+function redraw() {
+  read();
+  summarize();
+  explain();
+  results();
+  credit();
+  if (!current) return;
+  show(current);
+  if (current.message) announce(current, ...current.message);
+  if (!$("load").hidden) offer();
+}
+
+$(LANGUAGE).addEventListener("click", () => {
+  page = page === "en" ? "es" : "en";
+  localStorageOr(() => localStorage.setItem(LANGUAGE, page));
+  const address = new URL(location);
+  address.searchParams.set("lang", page);
+  history.replaceState(null, "", address);
+  translate();
+  select({ language: page }); // the questions follow; "Question in" can still tell them apart
+  redraw();
+});
 
 fromAddress();
-read();
-summarize();
-explain();
-results();
+redraw();
 document.fonts.ready.then(() => paint(false));
 let size = 0;
 new ResizeObserver(([{ contentRect }]) => {

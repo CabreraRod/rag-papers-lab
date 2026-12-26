@@ -1,12 +1,7 @@
 // The chart: every right passage, by rank, at each step of the search.
 import { CANDIDATES, SHOWN } from "./engine.js";
 
-export const STEPS = [
-  { key: "bm25", name: "Keywords", method: "BM25" },
-  { key: "dense", name: "Meaning", method: "embeddings" },
-  { key: "hybrid", name: "Fused", method: "RRF" },
-  { key: "hybrid_rerank", name: "Re-ranked", method: "cross-encoder" },
-];
+export const STEPS = ["bm25", "dense", "hybrid", "hybrid_rerank"];
 
 /** 0 at rank 1 and 1 at the last rank, on a logarithmic scale. */
 export const depth = (rank, last) => Math.log(rank) / Math.log(last);
@@ -45,7 +40,7 @@ const TOP = 74;
 const TRAY = 74;
 const TICKS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 
-export function drawFigure(svg, { questions, language, selected, last, onSelect, onHover, animate }) {
+export function drawFigure(svg, { questions, language, selected, last, onSelect, onHover, animate, words }) {
   const width = svg.clientWidth;
   const height = svg.clientHeight;
   const narrow = width < 560;
@@ -68,27 +63,25 @@ export function drawFigure(svg, { questions, language, selected, last, onSelect,
   for (const rank of [50, 200, 1000]) draw(svg, "line", { class: "contour", x1: left, x2: width - right, y1: y(rank), y2: y(rank) });
   draw(svg, "line", { class: "reach", x1: left, x2: width, y1: reach, y2: reach });
   draw(svg, "line", { class: "floor", x1: 0, x2: width, y1: bottom, y2: bottom });
-  for (const rank of TICKS) draw(svg, "text", { class: "sounding", x: left - 12, y: y(rank) + 5 }, rank.toLocaleString("en"));
+  for (const rank of TICKS) draw(svg, "text", { class: "sounding", x: left - 12, y: y(rank) + 5 }, words.number(rank));
   const zone = (top, name, meaning) => {
     draw(svg, "text", { class: "zone", x: width - right, y: top + 24 }, name);
     if (!narrow) draw(svg, "text", { class: "zone meaning", x: width - right, y: top + 44 }, meaning);
   };
-  zone(TOP, "Top 5", "an answer uses it");
-  zone(between(SHOWN), "Top 20", "the re-ranker reads it");
-  zone(reach, "Deeper", "nobody reads it");
+  [TOP, between(SHOWN), reach].forEach((top, i) => zone(top, ...words.zones[i]));
 
   STEPS.forEach((step, i) => {
-    draw(svg, "text", { class: "step", x: x(i), y: 34 }, step.name);
-    draw(svg, "text", { class: "method", x: x(i), y: 54 }, step.method);
+    draw(svg, "text", { class: "step", x: x(i), y: 34 }, (narrow && words.narrowSteps[step]) || words.steps[step]);
+    draw(svg, "text", { class: "method", x: x(i), y: 54 }, words.methods[step]);
   });
-  draw(svg, "text", { class: "tray", x: x(0), y: height - 10 }, narrow ? "no word" : "no shared word");
-  draw(svg, "text", { class: "tray", x: (x(2) + x(3)) / 2, y: height - 10 }, narrow ? "cut" : "cut from the list");
+  draw(svg, "text", { class: "tray", x: x(0), y: height - 10 }, narrow ? words.noWord : words.noSharedWord);
+  draw(svg, "text", { class: "tray", x: (x(2) + x(3)) / 2, y: height - 10 }, narrow ? words.cut : words.cutFromList);
 
   const order = [...questions].sort((a, b) => (a === selected) - (b === selected));
   const dots = draw(svg, "g", {});
   const chosen = [];
   STEPS.forEach((step, i) => {
-    const heights = questions.map((question) => y(question.languages[language].ranks[step.key]));
+    const heights = questions.map((question) => y(question.languages[language].ranks[step]));
     // The chosen dot is placed first, so its line stays in the middle of the column.
     const sorted = questions.map((_, n) => n).sort((a, b) => (questions[b] === selected) - (questions[a] === selected) || heights[a] - heights[b]);
     const places = new Map();
@@ -98,7 +91,7 @@ export function drawFigure(svg, { questions, language, selected, last, onSelect,
       const cy = places.get(question).y;
       const cx = x(i) + places.get(question).x;
       if (question === selected) {
-        chosen[i] = { x: cx, y: cy, rank: question.languages[language].ranks[step.key] };
+        chosen[i] = { x: cx, y: cy, rank: question.languages[language].ranks[step] };
         continue;
       }
       draw(dots, "circle", { class: "dot", cx, cy, r: radius });
@@ -119,6 +112,6 @@ export function drawFigure(svg, { questions, language, selected, last, onSelect,
   });
   for (const { x: cx, y: cy, rank } of chosen) {
     draw(path, "circle", { cx, cy, r: radius + 3 });
-    if (rank !== null) draw(path, "text", { x: cx + radius + 3, y: cy - 9 }, rank.toLocaleString("en"));
+    if (rank !== null) draw(path, "text", { x: cx + radius + 3, y: cy - 9 }, words.number(rank));
   }
 }

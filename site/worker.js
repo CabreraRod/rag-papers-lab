@@ -28,7 +28,7 @@ async function download(name, onProgress) {
   if (saved) return new Uint8Array(await saved.arrayBuffer());
 
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`The model could not be downloaded (${response.status}).`);
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
   const parts = [];
   let received = 0;
   for (const reader = response.body.getReader(); ;) {

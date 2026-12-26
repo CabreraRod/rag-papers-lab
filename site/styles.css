@@ -63,6 +63,7 @@ summary:hover { color: var(--note); }
 nav { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; align-items: baseline; }
 nav strong { font-weight: 800; margin-right: auto; }
 nav a { padding-block: .4rem; }
+nav button { padding-block: 0; }
 .opening { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.2rem clamp(2rem, 5vw, 5rem); align-items: end; margin-top: clamp(1.4rem, 3vw, 2.4rem); }
 .opening p { max-width: 34em; font-size: 1.2rem; }
 
@@ -188,7 +189,9 @@ footer { margin-top: clamp(3rem, 7vw, 6rem); padding: 1.4rem var(--gutter) 2.5re
   .chart { grid-template-columns: minmax(0, 1fr); }
   #figure { height: 33rem; }
   aside { border-left: 0; border-top: 1px solid var(--line); padding-left: var(--gutter); }
-  nav strong { flex-basis: 100%; }
+  nav button { order: 1; }
+  nav a { order: 2; }
+  nav::after { content: ""; order: 1; flex-basis: 100%; } /* the links go below */
   .path text { font-size: 1.15rem; }
   #results > li { grid-template-columns: 2.6rem minmax(0, 1fr); }
   .place { font-size: 1.8rem; }
@@ -196,6 +199,7 @@ footer { margin-top: clamp(3rem, 7vw, 6rem); padding: 1.4rem var(--gutter) 2.5re
 }
 @media (max-width: 600px) {
   svg .step { font-size: .88rem; }
+  svg:lang(es) .step { font-size: .8rem; }
   svg .method { font-size: .78rem; }
   svg .zone, svg .sounding, svg .tray { font-size: .85rem; }
 }

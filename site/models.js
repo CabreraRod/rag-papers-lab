@@ -2,8 +2,6 @@
 // splits them between workers: plain workers need no special server headers, unlike wasm threads.
 import { isSaved } from "./saved.js";
 
-export const MODEL_MB = 38;
-
 const WORKERS = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency ?? 2) / 2)));
 const pool = [];
 
@@ -21,7 +19,7 @@ class Runner {
       else job.resolve(data.result);
     };
     this.worker.onerror = () => {
-      for (const job of this.waiting.values()) job.reject(new Error("The search models could not start in this browser."));
+      for (const job of this.waiting.values()) job.reject(new Error("worker did not start"));
       this.waiting.clear();
       this.worker.terminate();
       pool.length = 0;
