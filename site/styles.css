@@ -84,6 +84,9 @@ svg .sounding { font-style: italic; fill: var(--soft); text-anchor: end; }
 svg .zone { font-weight: 700; }
 svg .meaning { font-weight: 400; font-style: italic; }
 svg .step { font-weight: 800; font-size: 1.35rem; text-anchor: middle; }
+svg.tight .step { font-size: 1rem; }
+svg.tight .method, svg .meaning, svg.narrow .zone { font-size: .85rem; }
+svg.narrow .sounding { font-size: .72rem; }
 svg .method, svg .tray { fill: var(--soft); text-anchor: middle; }
 .dot { fill: var(--dot); stroke: var(--deep); stroke-width: 1; pointer-events: none; }
 .target { fill: transparent; cursor: pointer; }
@@ -198,10 +201,18 @@ footer { margin-top: clamp(3rem, 7vw, 6rem); padding: 1.4rem var(--gutter) 2.5re
   .trail { grid-column: 2; }
 }
 @media (max-width: 600px) {
-  svg .step { font-size: .88rem; }
-  svg:lang(es) .step { font-size: .8rem; }
-  svg .method { font-size: .78rem; }
+  svg.tight .step { font-size: .88rem; }
+  svg.tight:lang(es) .step { font-size: .8rem; }
+  svg.tight .method { font-size: .78rem; }
   svg .zone, svg .sounding, svg .tray { font-size: .85rem; }
+}
+@media (max-width: 400px) {
+  svg.tight .step, svg.tight:lang(es) .step { font-size: .72rem; }
+  svg.tight .method { font-size: .68rem; }
+}
+@media (max-width: 345px) {
+  svg.tight .step, svg.tight:lang(es) .step { font-size: .62rem; }
+  svg.tight .method { font-size: .58rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

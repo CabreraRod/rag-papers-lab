@@ -44,14 +44,17 @@ export function drawFigure(svg, { questions, language, selected, last, onSelect,
   const width = svg.clientWidth;
   const height = svg.clientHeight;
   const narrow = width < 560;
-  const left = narrow ? 44 : Math.max(64, width * 0.09);
-  const right = narrow ? 54 : 150; // room for the names of the zones
+  const left = narrow ? 47 : Math.max(64, width * 0.09);
+  const right = narrow ? 54 : 166; // room for the names of the zones
   const bottom = height - TRAY;
   const radius = narrow ? 3 : 5;
   // Half a row of air above rank 1 and between the last rank and the tray.
   const y = (rank) => (rank === null ? bottom + TRAY * 0.3 : TOP + 14 + depth(rank, last) * (bottom - TOP - 34));
   const between = (rank) => (y(rank) + y(rank + 1)) / 2;
   const column = (width - left - right) / STEPS.length;
+  const tight = column < 155; // the full column titles would touch
+  svg.classList.toggle("tight", tight);
+  svg.classList.toggle("narrow", narrow);
   const x = (step) => left + column * (step + 0.5);
 
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -63,7 +66,7 @@ export function drawFigure(svg, { questions, language, selected, last, onSelect,
   for (const rank of [50, 200, 1000]) draw(svg, "line", { class: "contour", x1: left, x2: width - right, y1: y(rank), y2: y(rank) });
   draw(svg, "line", { class: "reach", x1: left, x2: width, y1: reach, y2: reach });
   draw(svg, "line", { class: "floor", x1: 0, x2: width, y1: bottom, y2: bottom });
-  for (const rank of TICKS) draw(svg, "text", { class: "sounding", x: left - 12, y: y(rank) + 5 }, words.number(rank));
+  for (const rank of TICKS) draw(svg, "text", { class: "sounding", x: left - (narrow ? 9 : 12), y: y(rank) + 5 }, words.number(rank));
   const zone = (top, name, meaning) => {
     draw(svg, "text", { class: "zone", x: width - right, y: top + 24 }, name);
     if (!narrow) draw(svg, "text", { class: "zone meaning", x: width - right, y: top + 44 }, meaning);
@@ -71,11 +74,11 @@ export function drawFigure(svg, { questions, language, selected, last, onSelect,
   [TOP, between(SHOWN), reach].forEach((top, i) => zone(top, ...words.zones[i]));
 
   STEPS.forEach((step, i) => {
-    draw(svg, "text", { class: "step", x: x(i), y: 34 }, (narrow && words.narrowSteps[step]) || words.steps[step]);
+    draw(svg, "text", { class: "step", x: x(i), y: 34 }, (tight && words.narrowSteps[step]) || words.steps[step]);
     draw(svg, "text", { class: "method", x: x(i), y: 54 }, words.methods[step]);
   });
-  draw(svg, "text", { class: "tray", x: x(0), y: height - 10 }, narrow ? words.noWord : words.noSharedWord);
-  draw(svg, "text", { class: "tray", x: (x(2) + x(3)) / 2, y: height - 10 }, narrow ? words.cut : words.cutFromList);
+  draw(svg, "text", { class: "tray", x: x(0), y: height - 10 }, tight ? words.noWord : words.noSharedWord);
+  draw(svg, "text", { class: "tray", x: (x(2) + x(3)) / 2, y: height - 10 }, tight ? words.cut : words.cutFromList);
 
   const order = [...questions].sort((a, b) => (a === selected) - (b === selected));
   const dots = draw(svg, "g", {});
