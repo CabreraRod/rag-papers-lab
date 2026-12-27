@@ -1042,7 +1042,7 @@
   evidence:
   - paper_id: '2509.13930'
     quote: models frequently cite English documents even when they are irrelevant to the user query, suggesting that language itself exerts a stronger influence than document relevance
-  reviewed: false
+  reviewed: true
 - id: q88
   kind: exact
   split: test2
@@ -1052,7 +1052,7 @@
   evidence:
   - paper_id: '2610.40454'
     quote: the top-ranked passage is the same as under BM25 order in 91% of cases
-  reviewed: false
+  reviewed: true
 - id: q89
   kind: concept
   split: test2
@@ -1062,7 +1062,7 @@
   evidence:
   - paper_id: '2609.01617'
     quote: signal incompleteness, where a single retrieval function misses chunks that are relevant in semantic, lexical, and structural senses simultaneously
-  reviewed: false
+  reviewed: true
 - id: q90
   kind: comparison
   split: test2
@@ -1072,7 +1072,7 @@
   evidence:
   - paper_id: '2407.01219'
     quote: HyDE [10] generate pseudo-documents from original queries to enhance retrieval, while TOC [18] decomposes queries into subqueries, aggregating the retrieved content for final results
-  reviewed: false
+  reviewed: true
 - id: q91
   kind: exact
   split: test2
@@ -1082,7 +1082,7 @@
   evidence:
   - paper_id: '2605.14488'
     quote: 'Grounded in Context: Measures that the generated answer is factually consistent with the source of truth, synonymous with faithfulness and adherence to the source of truth.'
-  reviewed: false
+  reviewed: true
 - id: q92
   kind: concept
   split: test2
@@ -1092,7 +1092,7 @@
   evidence:
   - paper_id: '2504.17137'
     quote: Indexing such large datasets incurs significant computational costs and introduces substantial delays.
-  reviewed: false
+  reviewed: true
 - id: q93
   kind: concept
   split: test2
@@ -1102,7 +1102,7 @@
   evidence:
   - paper_id: '2503.16161'
     quote: By breaking the generated answers into smaller units, we can reduce the complexity of evaluating the truthfulness of each individual fact
-  reviewed: false
+  reviewed: true
 - id: q94
   kind: concept
   split: test2
@@ -1112,7 +1112,7 @@
   evidence:
   - paper_id: '2608.01468'
     quote: Biomedical retrieval pipelines frequently produce noisy or weakly relevant snippets, especially for rare diseases, complex relationships, or multi-hop questions
-  reviewed: false
+  reviewed: true
 - id: q95
   kind: concept
   split: test2
@@ -1122,7 +1122,7 @@
   evidence:
   - paper_id: '2407.13193'
     quote: When faced with a query or a task, the agent retrieves relevant memory items and integrates them into the generation process of the LLM
-  reviewed: false
+  reviewed: true
 - id: q96
   kind: exact
   split: test2
@@ -1132,7 +1132,7 @@
   evidence:
   - paper_id: '2509.13930'
     quote: Layer 22 marks a sharp peak for both correct and incorrect predictions, suggesting this is the stage where the model settles on the output format
-  reviewed: false
+  reviewed: true
 - id: q97
   kind: concept
   split: test2
@@ -1142,7 +1142,7 @@
   evidence:
   - paper_id: '2504.17137'
     quote: the base and oracle settings serve as the lower and upper performance bounds, respectively, for each system
-  reviewed: false
+  reviewed: true
 - id: q98
   kind: exact
   split: test2
@@ -1152,7 +1152,7 @@
   evidence:
   - paper_id: '2605.24556'
     quote: 'We train monolingual Amharic retrievers across four paradigms: dense bi-encoders (Reimers and Gurevych, 2019), late-interaction retrievers (Khattab and Zaharia, 2020), learned sparse retrievers (Formal et al., 2021), and cross-encoder re-rankers'
-  reviewed: false
+  reviewed: true
 - id: q99
   kind: concept
   split: test2
@@ -1162,7 +1162,7 @@
   evidence:
   - paper_id: '2409.13385'
     quote: when retrieving relevant documents, the important information may be buried in a large amount of irrelevant text, leading to inefficient and poor responses
-  reviewed: false
+  reviewed: true
 - id: q100
   kind: comparison
   split: test2
@@ -1172,7 +1172,7 @@
   evidence:
   - paper_id: '2612.08384'
     quote: Setaccio has a higher public mean than every other model up to about 300M parameters, including the two existing monolingual Italian cross-encoders, and is significantly better than them on most benchmarks
-  reviewed: false
+  reviewed: true
 - id: q101
   kind: concept
   split: test2
@@ -1182,7 +1182,7 @@
   evidence:
   - paper_id: '2602.16974'
     quote: post-embedding chunking (also called contextualized chunking) [5] embeds entire documents first using long-context embedding models (thus preserving global context within individual chunk representations) before pooling token embeddings to form a final embedding.
-  reviewed: false
+  reviewed: true
 - id: q102
   kind: concept
   split: test2
@@ -1192,7 +1192,7 @@
   evidence:
   - paper_id: '2407.13193'
     quote: the naive but effective way is to store the question embedding as the key and question-answer pairs as the value
-  reviewed: false
+  reviewed: true
 - id: q103
   kind: concept
   split: test2
@@ -1202,7 +1202,7 @@
   evidence:
   - paper_id: '2510.13329'
     quote: Removing positional information (w/o Pos), which includes document ID embeddings and passage position encodings, leads to notable performance degradation, particularly on datasets like Insurance
-  reviewed: false
+  reviewed: true
 - id: q104
   kind: concept
   split: test2
@@ -1212,7 +1212,7 @@
   evidence:
   - paper_id: '2610.40454'
     quote: 'one bf16 copy of the 9B backbone serves both roles: Glance reranks with the decision adapter on, then the same backbone answers greedily'
-  reviewed: false
+  reviewed: true
 - id: q105
   kind: concept
   split: test2
@@ -1222,7 +1222,7 @@
   evidence:
   - paper_id: '2501.12789'
     quote: keeping generated pairs only if the associated document appears on top of the result list when the question is submitted as a query to a given IR system
-  reviewed: false
+  reviewed: true
 - id: q106
   kind: concept
   split: test2
@@ -1232,7 +1232,7 @@
   evidence:
   - paper_id: '2607.27523'
     quote: deterministically convert Markdown tables to JSON so that numeric values stay bound to their headers — producing measurable gains in retrieval quality without introducing LLM-induced hallucinations during preprocessing
-  reviewed: false
+  reviewed: true
 - id: q107
   kind: concept
   split: test2
@@ -1242,7 +1242,7 @@
   evidence:
   - paper_id: '2602.16974'
     quote: While highly efficient, it can arbitrarily split coherent sentences or concepts, potentially degrading embedding quality
-  reviewed: false
+  reviewed: true
 - id: q108
   kind: comparison
   split: test2
@@ -1252,7 +1252,7 @@
   evidence:
   - paper_id: '2510.13329'
     quote: since each passage is compressed into a fixed-size embedding, some fine-grained information may be lost, a limitation not shared by LLM rerankers that directly process the full text of each passage
-  reviewed: false
+  reviewed: true
 - id: q109
   kind: concept
   split: test2
@@ -1262,7 +1262,7 @@
   evidence:
   - paper_id: '2510.13329'
     quote: they predominantly feature self-contained passages that independently provide sufficient information to answer a query
-  reviewed: false
+  reviewed: true
 - id: q110
   kind: concept
   split: test2
@@ -1272,7 +1272,7 @@
   evidence:
   - paper_id: '2605.07158'
     quote: Training-time proximity on a subset of citations does not, on its own, produce cosine neighborhoods that match a carefully constructed citation partition.
-  reviewed: false
+  reviewed: true
 - id: q111
   kind: concept
   split: test2
@@ -1282,7 +1282,7 @@
   evidence:
   - paper_id: '2605.08838'
     quote: When benchmarks can be solved from parametric memory, performance is dominated by the underlying model rather than the retriever, collapsing the observable differences between systems.
-  reviewed: false
+  reviewed: true
 - id: q112
   kind: concept
   split: test2
@@ -1292,7 +1292,7 @@
   evidence:
   - paper_id: '2605.14488'
     quote: Context relevance assessment measures the proportion of retrieved documents actually needed to answer the query, calculated through LLM-based sentence-level necessity analysis
-  reviewed: false
+  reviewed: true
 - id: q113
   kind: concept
   split: test2
@@ -1302,7 +1302,7 @@
   evidence:
   - paper_id: '2610.15837'
     quote: The task is particularly challenging because social media claims are often short, noisy, paraphrased, and semantically incomplete.
-  reviewed: false
+  reviewed: true
 - id: q114
   kind: comparison
   split: test2
@@ -1312,7 +1312,7 @@
   evidence:
   - paper_id: '2504.17137'
     quote: advancing to Top-5 retrieval often introduces additional noise, leading to performance degradation in some configurations
-  reviewed: false
+  reviewed: true
 - id: q115
   kind: concept
   split: test2
@@ -1322,7 +1322,7 @@
   evidence:
   - paper_id: '2403.20327'
     quote: by adding many diverse task descriptions in the prompt, we encourage the LLM to generate more diverse task descriptions and therefore more diverse queries
-  reviewed: false
+  reviewed: true
 - id: q116
   kind: concept
   split: test2
@@ -1332,7 +1332,7 @@
   evidence:
   - paper_id: '2503.16161'
     quote: The third one is the parser P, which extracts the classified statements to calculate the final score
-  reviewed: false
+  reviewed: true
 - id: q117
   kind: exact
   split: test2
@@ -1342,7 +1342,7 @@
   evidence:
   - paper_id: '2505.19284'
     quote: between 28% to 75% of GPT4o-mini responses have missing candidate ids
-  reviewed: false
+  reviewed: true
 - id: q118
   kind: concept
   split: test2
@@ -1352,7 +1352,7 @@
   evidence:
   - paper_id: '2607.18155'
     quote: In open-knowledge tasks, where an LLM can often answer queries correctly without relying on retrieved documents, low coverage does not necessarily indicate inadequate testing, and full coverage is neither required nor expected.
-  reviewed: false
+  reviewed: true
 - id: q119
   kind: comparison
   split: test2
@@ -1362,7 +1362,7 @@
   evidence:
   - paper_id: '2503.16161'
     quote: pairwise comparison, the model receives a question and two answers and is asked to choose the better one. For pointwise scoring, the model is given a single answer and is asked to assign a score
-  reviewed: false
+  reviewed: true
 - id: q120
   kind: exact
   split: test2
@@ -1372,7 +1372,7 @@
   evidence:
   - paper_id: '2605.24556'
     quote: Both models are trained for 6 epochs with batch size 32 and 4 gradient accumulation steps, giving an effective batch size of 128
-  reviewed: false
+  reviewed: true
 - id: q121
   kind: exact
   split: test2
@@ -1382,7 +1382,7 @@
   evidence:
   - paper_id: '2610.40454'
     quote: The head and a rank-16 LoRA [9] adapter are the only trained parameters; the backbone is frozen.
-  reviewed: false
+  reviewed: true
 - id: q122
   kind: concept
   split: test2
@@ -1392,7 +1392,7 @@
   evidence:
   - paper_id: '2603.01710'
     quote: the vast majority of their data is in fact comprised of low-value, relatively trivial text classification and sentiment analysis tasks requiring simple yes or no answers
-  reviewed: false
+  reviewed: true
 - id: q123
   kind: comparison
   split: test2
@@ -1402,7 +1402,7 @@
   evidence:
   - paper_id: '2603.01710'
     quote: Gemini 3.1 Pro having an average hallucination rate of 5.7% and GPT-5.2 having a rate of 11.3%
-  reviewed: false
+  reviewed: true
 - id: q124
   kind: exact
   split: test2
@@ -1412,7 +1412,7 @@
   evidence:
   - paper_id: '2403.20327'
     quote: we crawl a corpus of title-body text pairs from the Web, which can be found from almost every website as naturally occurring pairs
-  reviewed: false
+  reviewed: true
 - id: q125
   kind: comparison
   split: test2
@@ -1422,7 +1422,7 @@
   evidence:
   - paper_id: '2112.07771'
     quote: using development data, however this did not significantly improve results over simply setting them all to 1
-  reviewed: false
+  reviewed: true
 - id: q126
   kind: comparison
   split: test2
@@ -1432,4 +1432,4 @@
   evidence:
   - paper_id: '2407.01219'
     quote: RankLLaMA is suitable for achieving the best performance, while TILDEv2 is ideal for the quickest experience on a fixed collection
-  reviewed: false
+  reviewed: true
