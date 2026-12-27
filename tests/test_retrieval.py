@@ -59,6 +59,13 @@ def test_hybrid_rerank_reorders_the_same_chunks(retriever):
     assert ids(retriever.search("retrieval", "hybrid_rerank")) == hybrid[::-1]
 
 
+def test_hybrid_rerank_30_reads_ten_more_candidates(retriever):
+    result = retriever.search("retrieval", "hybrid_rerank_30")
+    assert len(result.before) == 30
+    assert result.before[:20] == retriever.search("retrieval", "hybrid").hits
+    assert ids(result) == [hit.chunk_id for hit in result.before][::-1]
+
+
 def test_dense_rerank_reorders_dense_results_without_keywords(retriever):
     dense = ids(retriever.search("retrieval", "dense"))
     result = retriever.search("retrieval", "dense_rerank")

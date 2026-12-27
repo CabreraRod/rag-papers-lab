@@ -12,9 +12,10 @@ import numpy as np
 from rag.bm25 import BM25
 from rag.models import Chunk, Hit
 
-Variant = Literal["bm25", "dense", "hybrid", "dense_rerank", "hybrid_rerank"]
-RERANKED = {"dense_rerank": "dense", "hybrid_rerank": "hybrid"}
-CANDIDATES = 20
+Variant = Literal["bm25", "dense", "hybrid", "dense_rerank", "hybrid_rerank", "hybrid_rerank_30"]
+RERANKED = {"dense_rerank": "dense", "hybrid_rerank": "hybrid", "hybrid_rerank_30": "hybrid"}
+CANDIDATES = 20  # taken from each list, and kept after fusion
+MORE_CANDIDATES = {"hybrid_rerank_30": 30}  # kept after fusion instead
 
 
 class QueryEmbedder(Protocol):
@@ -75,7 +76,7 @@ class Retriever:
 
         timings: dict[str, float] = {}
         with _timed(timings, "total"):
-            hits = self._run(query, RERANKED.get(variant, variant), timings)
+            hits = self._run(query, RERANKED.get(variant, variant), timings, MORE_CANDIDATES.get(variant, CANDIDATES))
             before: list[Hit] = []
             if variant in RERANKED:
                 before = hits
@@ -83,14 +84,14 @@ class Retriever:
                     hits = self.reranker.rerank(query, before, self.rerank_texts)
         return SearchResult(hits, timings, before)
 
-    def _run(self, query: str, variant: Variant, timings: dict[str, float]) -> list[Hit]:
+    def _run(self, query: str, variant: Variant, timings: dict[str, float], limit: int) -> list[Hit]:
         if variant == "bm25":
             return self._keyword(query, timings)
         if variant == "dense":
             return self._dense(query, timings)
         rankings = [self._dense(query, timings), self._keyword(query, timings)]
         with _timed(timings, "fusion"):
-            return rrf(rankings, self.rrf_k)
+            return rrf(rankings, self.rrf_k, limit)
 
     def _keyword(self, query: str, timings: dict[str, float]) -> list[Hit]:
         with _timed(timings, "bm25"):

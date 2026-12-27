@@ -52,7 +52,7 @@ def test_check_questions_counts_groups_and_pending_reviews(tmp_path, monkeypatch
 
     args = ["--papers", str(papers), "--cache", str(tmp_path), "--questions", str(questions)]
     assert main(["check-questions", *args]) == 0
-    assert "dev 0, test 0, unanswerable 1, pending review 1" in capsys.readouterr().out
+    assert "dev 0, test 0, dev2 0, test2 0, unanswerable 1, pending review 1" in capsys.readouterr().out
 
 
 class FakeEmbedder:
@@ -256,8 +256,9 @@ def test_pool_sheet_hides_variants_and_rescore_saves_a_new_run(indexed, tmp_path
     sheet = tmp_path / "missing.md"
     assert main(["pool", str(saved), *indexed[:6], "--sheet", str(sheet)]) == 0
     assert "dense" not in sheet.read_text(encoding="utf-8")
-    assert main(["rescore", str(saved), *indexed]) == 0
-    assert "rescored" in capsys.readouterr().out
+    assert main(["rescore", str(saved), *indexed, "--baseline", "bm25"]) == 0
+    printed = capsys.readouterr().out
+    assert "rescored" in printed and "against bm25" in printed
     assert len(list((tmp_path / "runs").glob("*.json"))) == 2
 
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 Kind = Literal["concept", "exact", "comparison", "unanswerable"]
-Split = Literal["dev", "test", "unanswerable"]
+Split = Literal["dev", "test", "dev2", "test2", "unanswerable"]  # test and test2 are held out
 
 
 @dataclass(frozen=True)

@@ -7,7 +7,8 @@ Read the [README](README.md) first. This page holds what the code cannot tell yo
 - **The 30 test questions are spent.** They were searched once with frozen settings, and their
   failures have since been studied. Never tune on them. A new claim of improvement needs new
   held-out questions, written from the papers and never from search results.
-- **Tune on the 20 `dev` questions only.** `eval/frozen.yaml` guards the final run.
+- **Tune on `dev` and `dev2` only.** `test2` is held out for one run, under the rules in
+  `eval/frozen-2.yaml`, once the author has reviewed it.
 - **Never edit files in `eval/runs/`.** A correction is a new run or a rescored copy.
 - **Claude calls cost money.** `rag ask` and `rag answer-all` need `--yes`, after the author agrees.
   Tests never call the API.
@@ -27,6 +28,12 @@ browser. `tests/site/engine.test.mjs` compares both on 60 searches, so change th
 
 `export-site` stops if today's index no longer reproduces the published run. That is deliberate:
 its deeper ranks would explain a different search.
+
+## Languages
+
+Every word the page shows is in `site/words.js`, in English and Spanish. A test fails if one
+language lacks a text. The button changes the page and the questions; "Question in" changes only the
+questions, because their results differ.
 
 ## Design
 

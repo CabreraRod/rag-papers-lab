@@ -773,3 +773,663 @@
     en: What nDCG@10 did Glance get on TREC DL19?
   evidence: []
   reviewed: true
+- id: q61
+  kind: exact
+  split: dev2
+  text:
+    es: Al entrenar el reranker MiniLM para BioASQ 14b, ¿hasta qué época siguió bajando la pérdida de validación y a qué valor llegó?
+    en: When training the MiniLM reranker for BioASQ 14b, until which epoch did validation loss keep falling, and what value did it reach?
+  evidence:
+  - paper_id: '2608.01468'
+    quote: The validation loss exhibits a smoother trend, decreasing from approximately 0.063 to around 0.042 by epoch 7.
+  reviewed: false
+- id: q62
+  kind: exact
+  split: dev2
+  text:
+    es: En la comparación de métodos de chunking a gran escala con CoRE y KILT, ¿hasta cuántos documentos se probó el chunking contextual y por qué no más?
+    en: In the large-scale comparison of chunking methods on CoRE and KILT, up to how many documents was contextual chunking tested, and why not more?
+  evidence:
+  - paper_id: '2608.16586'
+    quote: we only scale the contextual chunking approach to 100K on CoRE and 1M on KILT due to its high computational cost
+  reviewed: false
+- id: q63
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Cuánto logra bajar SeedRG la filtración de conocimiento en los benchmarks, y se vuelven más fáciles las preguntas?
+    en: How much does SeedRG cut knowledge leakage in benchmarks, and do the questions become easier?
+  evidence:
+  - paper_id: '2605.08838'
+    quote: SeedRG reduces knowledge leakage by at least 78% while preserving reasoning difficulty.
+  reviewed: false
+- id: q64
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Por qué acortar el prompt acelera tanto a un LLM, y en qué casos se nota más?
+    en: Why does shortening the prompt speed up an LLM so much, and when is the benefit greatest?
+  evidence:
+  - paper_id: '2605.20683'
+    quote: Due to the autoregressive nature of LLM inference, prompt compression can achieve notable speedup, especially with long texts
+  reviewed: false
+- id: q65
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Una ventana de contexto muy grande asegura que el modelo aproveche bien toda la información recuperada?
+    en: Does a very large context window ensure that a model makes good use of everything that was retrieved?
+  evidence:
+  - paper_id: '2407.13193'
+    quote: long context does not guarantee robust information usage. Models can be position-sensitive and degrade when relevant information is “lost in the middle”
+  reviewed: false
+- id: q66
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Por qué las métricas de recuperación predicen peor la calidad de la respuesta del LLM cuantos más documentos se le pasan?
+    en: Why do retrieval metrics predict the quality of the LLM answer less well as you pass it more documents?
+  evidence:
+  - paper_id: '2404.13781'
+    quote: all metrics assess each document-relevance label independently for scoring a ranked list, while the LLM uses information from the entirety of these documents to accomplish its task
+  reviewed: false
+- id: q67
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Por qué agrupar varios artículos de una ley por tema en un solo fragmento puede empeorar la búsqueda de uno concreto?
+    en: Why can grouping several sections of a law by topic into one chunk make it harder to find a specific one?
+  evidence:
+  - paper_id: '2605.19806'
+    quote: When the answer to a specific legal question lies in one particular provision rather than across the thematic group, this averaging blurs the embedding away from the relevant provision and toward the shared topic
+  reviewed: false
+- id: q68
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Por qué cuesta aplicar técnicas de PLN a documentos legales y regulatorios en bengalí?
+    en: Why is it hard to apply NLP techniques to legal and regulatory documents in Bangla?
+  evidence:
+  - paper_id: '2504.16121'
+    quote: low-resource languages like Bangla, where the lack of annotated datasets and specialized approaches presents significant challenges
+  reviewed: false
+- id: q69
+  kind: comparison
+  split: dev2
+  text:
+    es: Al buscar artículos científicos de la misma línea de investigación, ¿BM25 reordenado con citas supera a los embeddings que trabajan solos?
+    en: When searching for scientific papers from the same line of research, does BM25 reranked with citations beat embeddings working alone?
+  evidence:
+  - paper_id: '2605.07158'
+    quote: With citation rerank, both Graph (57.7%) and BM25+cite (59.6%) clear all five candidate-only retrievers and end up within 2 points of each other
+  reviewed: false
+- id: q70
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Qué modelo generó las preguntas en italiano de Nostrano y con qué cuantización se ejecutó?
+    en: Which model generated the Italian questions in Nostrano, and at what quantization was it run?
+  evidence:
+  - paper_id: '2612.08384'
+    quote: The generator is Qwen 3.8 27B (Qwen Team, 2026), quantised to 4 bits (UD-Q4_K_XL) and served by llama.cpp with 16 parallel requests
+  reviewed: false
+- id: q71
+  kind: comparison
+  split: dev2
+  text:
+    es: '¿En qué orden conviene poner los documentos recuperados en el prompt: los más relevantes al principio o cerca de la pregunta?'
+    en: 'What order should retrieved documents go in the prompt: most relevant first, or most relevant next to the question?'
+  evidence:
+  - paper_id: '2407.01219'
+    quote: The Reverse configuration exhibited superior performance, achieving an RAG score of 0.560. This indicates that positioning more relevant context closer to the query leads to optimal outcomes.
+  reviewed: false
+- id: q72
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Por qué un RAG común se equivoca con las cifras cuando los informes financieros mezclan texto y tablas?
+    en: Why does an off-the-shelf RAG get figures wrong when financial reports mix text and tables?
+  evidence:
+  - paper_id: '2607.27523'
+    quote: hybrid text–table evidence is poorly aligned by retrievers trained on prose, leading to numerically incorrect generations
+  reviewed: false
+- id: q73
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Cómo procesa un cross-encoder la pregunta y el documento, y qué se paga por su buena calidad?
+    en: How does a cross-encoder process the question and the document, and what do you pay for its good quality?
+  evidence:
+  - paper_id: '2605.20683'
+    quote: Cross-encoder rerankers score query-document pairs by jointly encoding the concatenated input, yielding strong effectiveness at the cost of higher latency
+  reviewed: false
+- id: q74
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Con qué otras herramientas de búsqueda y RAG está integrado RankLLM?
+    en: Which other search and RAG tools is RankLLM integrated with?
+  evidence:
+  - paper_id: '2505.19284'
+    quote: This growth is further supported by its integration with Rerankers (Clavié, 2024), LlamaIndex (Liu, 2022), and LangChain (Chase, 2022)
+  reviewed: false
+- id: q75
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Con qué frameworks para construir RAG se integra Ragas?
+    en: Which frameworks for building RAG does Ragas integrate with?
+  evidence:
+  - paper_id: '2309.15217'
+    quote: The Ragas framework provides an integration with both llama-index and Langchain, the most widely used frameworks for building RAG solutions
+  reviewed: false
+- id: q76
+  kind: concept
+  split: dev2
+  text:
+    es: Si le doy a un LLM un contexto muy largo, ¿qué parte de la información es más probable que desaproveche?
+    en: If I give an LLM a very long context, which part of the information is it most likely to miss?
+  evidence:
+  - paper_id: '2309.15217'
+    quote: when context passages are too long, LLMs are often less effective in exploiting that context, especially for information that is provided in the middle of the context passage
+  reviewed: false
+- id: q77
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Cuánta memoria se ahorra evaluando el buscador con eRAG en lugar de evaluar el sistema RAG completo?
+    en: How much memory do you save by evaluating the retriever with eRAG instead of evaluating the whole RAG system?
+  evidence:
+  - paper_id: '2404.13781'
+    quote: our approach offers significant computational advantages, consuming up to 50 times less memory compared to end-to-end evaluation
+  reviewed: false
+- id: q78
+  kind: concept
+  split: dev2
+  text:
+    es: Al entrenar Gecko con datos de clasificación, ¿cómo se evita que ejemplos de la misma clase cuenten por error como negativos dentro del lote?
+    en: When training Gecko on classification data, how are examples of the same class kept from being wrongly counted as negatives within the batch?
+  evidence:
+  - paper_id: '2403.20327'
+    quote: This effectively makes the in-batch negatives trivial for the model to distinguish them, because if the unique ID does not match, then it is never the correct answer
+  reviewed: false
+- id: q79
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Después de cuántas rondas de entrenamiento dejan de mejorar DPR y DrBoost en MSMARCO?
+    en: After how many training rounds do DPR and DrBoost stop improving on MSMARCO?
+  evidence:
+  - paper_id: '2112.07771'
+    quote: We find that all models saturate at about 4 or 5 rounds
+  reviewed: false
+- id: q80
+  kind: exact
+  split: dev2
+  text:
+    es: ¿Sobre qué documentos oficiales responde preguntas el sistema bilingüe LegalRAG?
+    en: Which official documents does the bilingual LegalRAG system answer questions about?
+  evidence:
+  - paper_id: '2504.16121'
+    quote: we develop an efficient bilingual question-answering framework for regulatory documents, specifically the Bangladesh Police Gazettes, which contain both English and Bangla text
+  reviewed: false
+- id: q81
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Puedo usar la métrica Chunk Coverage para decidir cuál de dos configuraciones de RAG es mejor?
+    en: Can I use the Chunk Coverage metric to decide which of two RAG setups is better?
+  evidence:
+  - paper_id: '2607.18155'
+    quote: CC is not intended for comparing different RAG system configurations, just as traditional coverage criteria are not used to compare different program implementations, but rather to guide test selection for a given system under test
+  reviewed: false
+- id: q82
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Cuándo clasifica Deepchecks una respuesta de RAG como ni buena ni mala?
+    en: When does Deepchecks label a RAG answer as neither good nor bad?
+  evidence:
+  - paper_id: '2605.14488'
+    quote: Interactions that don’t fail any metrics but also fall short of the stringent criteria for positive classification are labeled as unknown
+  reviewed: false
+- id: q83
+  kind: comparison
+  split: dev2
+  text:
+    es: ¿Qué problemas dan los fragmentos demasiado cortos en comparación con los demasiado largos al buscar?
+    en: What problems do overly short chunks cause in search compared with overly long ones?
+  evidence:
+  - paper_id: '2602.16974'
+    quote: chunks that are too small may lack sufficient context to match relevant queries, while oversized chunks can dilute relevant information with irrelevant content
+  reviewed: false
+- id: q84
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Sirve usar prompts en un idioma con muchos recursos para mejorar los resultados en uno con pocos, como el bengalí?
+    en: Can prompts in a well-resourced language help improve results in one with few resources, such as Bangla?
+  evidence:
+  - paper_id: '2504.16121'
+    quote: maps Bangla text into a shared embedding space using cross-lingual prompts, demonstrating that high-resource language prompts can improve performance for low-resource languages
+  reviewed: false
+- id: q85
+  kind: concept
+  split: dev2
+  text:
+    es: En un RAG jurídico, ¿por qué importa que la respuesta esté respaldada por las fuentes aunque sea correcta?
+    en: In legal RAG, why does it matter that an answer is backed by the sources even when it is correct?
+  evidence:
+  - paper_id: '2603.01710'
+    quote: the verifiability of legal conclusions is often just as important as the veracity of those conclusions, if not more so
+  reviewed: false
+- id: q86
+  kind: concept
+  split: dev2
+  text:
+    es: ¿Por qué los rerankers basados en Transformers se vuelven tan lentos y costosos cuando los textos son largos?
+    en: Why do Transformer-based rerankers get so slow and expensive when the texts are long?
+  evidence:
+  - paper_id: '2605.20683'
+    quote: the self-attention mechanism exhibits quadratic time and memory complexity with respect to the input sequence length
+  reviewed: false
+- id: q87
+  kind: concept
+  split: test2
+  text:
+    es: En un RAG multilingüe, ¿los modelos llegan a citar documentos en inglés que no tienen que ver con la pregunta?
+    en: In multilingual RAG, do models end up citing English documents that have nothing to do with the question?
+  evidence:
+  - paper_id: '2509.13930'
+    quote: models frequently cite English documents even when they are irrelevant to the user query, suggesting that language itself exerts a stronger influence than document relevance
+  reviewed: false
+- id: q88
+  kind: exact
+  split: test2
+  text:
+    es: Si le paso a Glance los mismos pasajes en otro orden, ¿con qué frecuencia mantiene el mismo resultado en primer lugar?
+    en: If I give Glance the same passages in a different order, how often does it keep the same result in first place?
+  evidence:
+  - paper_id: '2610.40454'
+    quote: the top-ranked passage is the same as under BM25 order in 91% of cases
+  reviewed: false
+- id: q89
+  kind: concept
+  split: test2
+  text:
+    es: En la búsqueda de documentos técnicos de telecomunicaciones, ¿por qué no alcanza con un solo método de recuperación, según los creadores de DocuSearch?
+    en: In telecom technical document search, why is a single retrieval method not enough, according to the makers of DocuSearch?
+  evidence:
+  - paper_id: '2609.01617'
+    quote: signal incompleteness, where a single retrieval function misses chunks that are relevant in semantic, lexical, and structural senses simultaneously
+  reviewed: false
+- id: q90
+  kind: comparison
+  split: test2
+  text:
+    es: ¿En qué se diferencia lo que hace HyDE con una consulta de lo que hace TOC?
+    en: How does what HyDE does with a query differ from what TOC does?
+  evidence:
+  - paper_id: '2407.01219'
+    quote: HyDE [10] generate pseudo-documents from original queries to enhance retrieval, while TOC [18] decomposes queries into subqueries, aggregating the retrieved content for final results
+  reviewed: false
+- id: q91
+  kind: exact
+  split: test2
+  text:
+    es: ¿Qué propiedad de Deepchecks indica si la respuesta de un RAG contradice sus fuentes?
+    en: Which Deepchecks property tells you whether a RAG answer contradicts its sources?
+  evidence:
+  - paper_id: '2605.14488'
+    quote: 'Grounded in Context: Measures that the generated answer is factually consistent with the source of truth, synonymous with faithfulness and adherence to the source of truth.'
+  reviewed: false
+- id: q92
+  kind: concept
+  split: test2
+  text:
+    es: ¿Qué inconveniente práctico tiene usar toda Wikipedia como corpus para evaluar un sistema RAG?
+    en: What is the practical downside of using all of Wikipedia as the corpus for evaluating a RAG system?
+  evidence:
+  - paper_id: '2504.17137'
+    quote: Indexing such large datasets incurs significant computational costs and introduces substantial delays.
+  reviewed: false
+- id: q93
+  kind: concept
+  split: test2
+  text:
+    es: ¿Qué se gana al dividir una respuesta generada en afirmaciones sueltas antes de comprobar si es verdadera?
+    en: What is gained by splitting a generated answer into separate claims before checking whether it is true?
+  evidence:
+  - paper_id: '2503.16161'
+    quote: By breaking the generated answers into smaller units, we can reduce the complexity of evaluating the truthfulness of each individual fact
+  reviewed: false
+- id: q94
+  kind: concept
+  split: test2
+  text:
+    es: ¿Con qué tipo de temas o preguntas médicas suelen traer fragmentos poco útiles los buscadores biomédicos?
+    en: For what kinds of medical topics or questions do biomedical search systems tend to bring back unhelpful snippets?
+  evidence:
+  - paper_id: '2608.01468'
+    quote: Biomedical retrieval pipelines frequently produce noisy or weakly relevant snippets, especially for rare diseases, complex relationships, or multi-hop questions
+  reviewed: false
+- id: q95
+  kind: concept
+  split: test2
+  text:
+    es: ¿Cómo aprovecha un agente basado en LLM su memoria externa cuando le llega una tarea nueva?
+    en: How does an LLM agent make use of its external memory when a new task comes in?
+  evidence:
+  - paper_id: '2407.13193'
+    quote: When faced with a query or a task, the agent retrieves relevant memory items and integrates them into the generation process of the LLM
+  reviewed: false
+- id: q96
+  kind: exact
+  split: test2
+  text:
+    es: ¿En qué capa de LLaMA-3.1 8B se define el formato de salida cuando el modelo elige qué documento citar en un RAG multilingüe?
+    en: At which layer does LLaMA-3.1 8B settle its output format when choosing which document to cite in multilingual RAG?
+  evidence:
+  - paper_id: '2509.13930'
+    quote: Layer 22 marks a sharp peak for both correct and incorrect predictions, suggesting this is the stage where the model settles on the output format
+  reviewed: false
+- id: q97
+  kind: concept
+  split: test2
+  text:
+    es: ¿Cómo se establecen en el benchmark MIRAGE el peor y el mejor rendimiento esperable de un sistema RAG?
+    en: How does the MIRAGE benchmark establish the worst and best performance to expect from a RAG system?
+  evidence:
+  - paper_id: '2504.17137'
+    quote: the base and oracle settings serve as the lower and upper performance bounds, respectively, for each system
+  reviewed: false
+- id: q98
+  kind: exact
+  split: test2
+  text:
+    es: ¿Qué tipos de modelos de búsqueda se entrenaron solo para amárico al compararlos con los codificadores multilingües?
+    en: Which types of search models were trained specifically for Amharic only, to compare against multilingual encoders?
+  evidence:
+  - paper_id: '2605.24556'
+    quote: 'We train monolingual Amharic retrievers across four paradigms: dense bi-encoders (Reimers and Gurevych, 2019), late-interaction retrievers (Khattab and Zaharia, 2020), learned sparse retrievers (Formal et al., 2021), and cross-encoder re-rankers'
+  reviewed: false
+- id: q99
+  kind: concept
+  split: test2
+  text:
+    es: ¿Por qué un sistema RAG puede responder mal aunque haya recuperado los documentos correctos?
+    en: Why can a RAG system answer poorly even though it retrieved the right documents?
+  evidence:
+  - paper_id: '2409.13385'
+    quote: when retrieving relevant documents, the important information may be buried in a large amount of irrelevant text, leading to inefficient and poor responses
+  reviewed: false
+- id: q100
+  kind: comparison
+  split: test2
+  text:
+    es: ¿Cómo le va al reranker italiano Setaccio frente a otros modelos de tamaño parecido, incluidos los que ya existían solo para italiano?
+    en: How does the Italian reranker Setaccio do against other models of similar size, including the earlier Italian-only ones?
+  evidence:
+  - paper_id: '2612.08384'
+    quote: Setaccio has a higher public mean than every other model up to about 300M parameters, including the two existing monolingual Italian cross-encoders, and is significantly better than them on most benchmarks
+  reviewed: false
+- id: q101
+  kind: concept
+  split: test2
+  text:
+    es: ¿Cómo funciona dividir un documento en fragmentos después de calcular los embeddings, y qué se gana con eso?
+    en: How does splitting a document into chunks after computing embeddings work, and what do you gain from it?
+  evidence:
+  - paper_id: '2602.16974'
+    quote: post-embedding chunking (also called contextualized chunking) [5] embeds entire documents first using long-context embedding models (thus preserving global context within individual chunk representations) before pooling token embeddings to form a final embedding.
+  reviewed: false
+- id: q102
+  kind: concept
+  split: test2
+  text:
+    es: Si armo una base vectorial para responder preguntas con RAG, ¿qué conviene indexar y qué conviene guardar como contenido asociado?
+    en: If I build a vector database for question answering with RAG, what should I index and what should I save as the associated content?
+  evidence:
+  - paper_id: '2407.13193'
+    quote: the naive but effective way is to store the question embedding as the key and question-answer pairs as the value
+  reviewed: false
+- id: q103
+  kind: concept
+  split: test2
+  text:
+    es: ¿Qué pasa con el reranker EBCAR si se le quita la información sobre el documento de origen y la posición de cada pasaje?
+    en: What happens to the EBCAR reranker if you take away the information about each passage's source document and position?
+  evidence:
+  - paper_id: '2510.13329'
+    quote: Removing positional information (w/o Pos), which includes document ID embeddings and passage position encodings, leads to notable performance degradation, particularly on datasets like Insurance
+  reviewed: false
+- id: q104
+  kind: concept
+  split: test2
+  text:
+    es: ¿Cómo logra Glance reordenar pasajes y responder la pregunta sin cargar dos modelos distintos?
+    en: How does Glance manage to rerank passages and answer the question without loading two separate models?
+  evidence:
+  - paper_id: '2610.40454'
+    quote: 'one bf16 copy of the 9B backbone serves both roles: Glance reranks with the decision adapter on, then the same backbone answers greedily'
+  reviewed: false
+- id: q105
+  kind: concept
+  split: test2
+  text:
+    es: ¿Qué condición usan Prompagator y ARES para decidir si conservan una pregunta sintética?
+    en: What check do Prompagator and ARES use to decide whether a synthetic question is worth keeping?
+  evidence:
+  - paper_id: '2501.12789'
+    quote: keeping generated pairs only if the associated document appears on top of the result list when the question is submitted as a query to a given IR system
+  reviewed: false
+- id: q106
+  kind: concept
+  split: test2
+  text:
+    es: En un RAG financiero, ¿para qué sirve pasar las tablas de Markdown a JSON antes de buscar?
+    en: In a financial RAG system, what is the point of turning Markdown tables into JSON before searching?
+  evidence:
+  - paper_id: '2607.27523'
+    quote: deterministically convert Markdown tables to JSON so that numeric values stay bound to their headers — producing measurable gains in retrieval quality without introducing LLM-induced hallucinations during preprocessing
+  reviewed: false
+- id: q107
+  kind: concept
+  split: test2
+  text:
+    es: ¿Qué riesgo tiene cortar los documentos siempre cada cierto número de tokens?
+    en: What is the risk of always cutting documents every set number of tokens?
+  evidence:
+  - paper_id: '2602.16974'
+    quote: While highly efficient, it can arbitrarily split coherent sentences or concepts, potentially degrading embedding quality
+  reviewed: false
+- id: q108
+  kind: comparison
+  split: test2
+  text:
+    es: ¿Por qué un reranker basado en embeddings como EBCAR a veces queda por detrás de los que usan un LLM?
+    en: Why does an embedding-based reranker like EBCAR sometimes fall behind those that use an LLM?
+  evidence:
+  - paper_id: '2510.13329'
+    quote: since each passage is compressed into a fixed-size embedding, some fine-grained information may be lost, a limitation not shared by LLM rerankers that directly process the full text of each passage
+  reviewed: false
+- id: q109
+  kind: concept
+  split: test2
+  text:
+    es: ¿Por qué MS MARCO y BEIR no sirven para saber si un reranker combina información de varios pasajes?
+    en: Why are MS MARCO and BEIR a poor test of whether a reranker can combine information from several passages?
+  evidence:
+  - paper_id: '2510.13329'
+    quote: they predominantly feature self-contained passages that independently provide sufficient information to answer a query
+  reviewed: false
+- id: q110
+  kind: concept
+  split: test2
+  text:
+    es: ¿Alcanza con entrenar embeddings con pares de artículos que se citan, como SPECTER2, para que los vecinos reflejen las comunidades de citas?
+    en: Is training embeddings on pairs of papers that cite each other, as SPECTER2 does, enough for neighbors to reflect citation communities?
+  evidence:
+  - paper_id: '2605.07158'
+    quote: Training-time proximity on a subset of citations does not, on its own, produce cosine neighborhoods that match a carefully constructed citation partition.
+  reviewed: false
+- id: q111
+  kind: concept
+  split: test2
+  text:
+    es: ¿Qué pasa al comparar sistemas RAG con preguntas que el LLM ya sabe contestar de memoria?
+    en: What happens when you compare RAG systems using questions the LLM already knows by heart?
+  evidence:
+  - paper_id: '2605.08838'
+    quote: When benchmarks can be solved from parametric memory, performance is dominated by the underlying model rather than the retriever, collapsing the observable differences between systems.
+  reviewed: false
+- id: q112
+  kind: concept
+  split: test2
+  text:
+    es: Cuando un LLM actúa como juez de la relevancia del contexto recuperado, ¿qué mide exactamente y cómo lo calcula?
+    en: When an LLM judges the relevance of retrieved context, what exactly does it measure and how is it computed?
+  evidence:
+  - paper_id: '2605.14488'
+    quote: Context relevance assessment measures the proportion of retrieved documents actually needed to answer the query, calculated through LLM-based sentence-level necessity analysis
+  reviewed: false
+- id: q113
+  kind: concept
+  split: test2
+  text:
+    es: ¿Por qué es difícil encontrar el artículo científico del que habla una publicación en redes sociales?
+    en: Why is it hard to find the scientific article that a social media post is talking about?
+  evidence:
+  - paper_id: '2610.15837'
+    quote: The task is particularly challenging because social media claims are often short, noisy, paraphrased, and semantically incomplete.
+  reviewed: false
+- id: q114
+  kind: comparison
+  split: test2
+  text:
+    es: ¿Es mejor pasarle al LLM cinco fragmentos en lugar de tres, o puede empeorar las respuestas?
+    en: Is it better to give the LLM five chunks instead of three, or can that make answers worse?
+  evidence:
+  - paper_id: '2504.17137'
+    quote: advancing to Top-5 retrieval often introduces additional noise, leading to performance degradation in some configurations
+  reviewed: false
+- id: q115
+  kind: concept
+  split: test2
+  text:
+    es: Al crear los datos sintéticos FRet para Gecko, ¿cómo se consigue que el LLM invente consultas variadas?
+    en: When creating the synthetic FRet data for Gecko, how is the LLM made to come up with varied queries?
+  evidence:
+  - paper_id: '2403.20327'
+    quote: by adding many diverse task descriptions in the prompt, we encourage the LLM to generate more diverse task descriptions and therefore more diverse queries
+  reviewed: false
+- id: q116
+  kind: concept
+  split: test2
+  text:
+    es: Para evaluar respuestas de RAG con un LLM que las divide en afirmaciones simples, ¿qué hace falta después de clasificar esas afirmaciones para llegar a un puntaje?
+    en: When an LLM evaluates RAG answers by splitting them into simple claims, what is needed after those claims are classified to arrive at a score?
+  evidence:
+  - paper_id: '2503.16161'
+    quote: The third one is the parser P, which extracts the classified statements to calculate the final score
+  reviewed: false
+- id: q117
+  kind: exact
+  split: test2
+  text:
+    es: Al usar GPT-4o-mini para reordenar resultados, ¿con qué frecuencia se olvida de incluir algunos de los candidatos?
+    en: When GPT-4o-mini is used to rerank results, how often does it leave out some of the candidates?
+  evidence:
+  - paper_id: '2505.19284'
+    quote: between 28% to 75% of GPT4o-mini responses have missing candidate ids
+  reviewed: false
+- id: q118
+  kind: concept
+  split: test2
+  text:
+    es: Si mis pruebas de un RAG de conocimiento general solo tocan una pequeña parte de los fragmentos del corpus, ¿significa que son insuficientes?
+    en: If my tests for a general-knowledge RAG only touch a small share of the chunks in the corpus, does that mean they are insufficient?
+  evidence:
+  - paper_id: '2607.18155'
+    quote: In open-knowledge tasks, where an LLM can often answer queries correctly without relying on retrieved documents, low coverage does not necessarily indicate inadequate testing, and full coverage is neither required nor expected.
+  reviewed: false
+- id: q119
+  kind: comparison
+  split: test2
+  text:
+    es: Cuando un LLM hace de juez, ¿en qué se diferencia comparar respuestas de a dos de puntuar una sola?
+    en: When an LLM acts as a judge, how does comparing answers in pairs differ from rating a single one?
+  evidence:
+  - paper_id: '2503.16161'
+    quote: pairwise comparison, the model receives a question and two answers and is asked to choose the better one. For pointwise scoring, the model is given a single answer and is asked to assign a score
+  reviewed: false
+- id: q120
+  kind: exact
+  split: test2
+  text:
+    es: ¿Durante cuántas épocas y con qué tamaño de lote efectivo se ajustaron embeddinggemma-300m y harrier-oss-v1-270m para amárico?
+    en: For how many epochs and with what effective batch size were embeddinggemma-300m and harrier-oss-v1-270m fine-tuned for Amharic?
+  evidence:
+  - paper_id: '2605.24556'
+    quote: Both models are trained for 6 epochs with batch size 32 and 4 gradient accumulation steps, giving an effective batch size of 128
+  reviewed: false
+- id: q121
+  kind: exact
+  split: test2
+  text:
+    es: ¿Qué partes de Glance se entrenan para que el modelo tome decisiones y cuáles quedan fijas?
+    en: Which parts of Glance are trained so the model can make decisions, and which stay fixed?
+  evidence:
+  - paper_id: '2610.40454'
+    quote: The head and a rank-16 LoRA [9] adapter are the only trained parameters; the backbone is frozen.
+  reviewed: false
+- id: q122
+  kind: concept
+  split: test2
+  text:
+    es: ¿Por qué se critica que LegalBench y LegalBench-RAG no ponen realmente a prueba el razonamiento jurídico de los modelos?
+    en: Why are LegalBench and LegalBench-RAG criticized for not really testing the legal reasoning of models?
+  evidence:
+  - paper_id: '2603.01710'
+    quote: the vast majority of their data is in fact comprised of low-value, relatively trivial text classification and sentiment analysis tasks requiring simple yes or no answers
+  reviewed: false
+- id: q123
+  kind: comparison
+  split: test2
+  text:
+    es: En Legal RAG Bench, ¿qué modelo alucina menos en promedio, Gemini 3.1 Pro o GPT-5.2, y con qué tasas?
+    en: On Legal RAG Bench, which model hallucinates less on average, Gemini 3.1 Pro or GPT-5.2, and at what rates?
+  evidence:
+  - paper_id: '2603.01710'
+    quote: Gemini 3.1 Pro having an average hallucination rate of 5.7% and GPT-5.2 having a rate of 11.3%
+  reviewed: false
+- id: q124
+  kind: exact
+  split: test2
+  text:
+    es: Además de preguntas y respuestas de foros, ¿qué pares de texto sacados de la web se usaron en la etapa previa al ajuste fino de Gecko?
+    en: Besides forum questions and answers, what text pairs taken from the web were used in the stage before Gecko's fine-tuning?
+  evidence:
+  - paper_id: '2403.20327'
+    quote: we crawl a corpus of title-body text pairs from the Web, which can be found from almost every website as naturally occurring pairs
+  reviewed: false
+- id: q125
+  kind: comparison
+  split: test2
+  text:
+    es: En DrBoost, ¿vale la pena aprender cuánto pesa cada modelo débil o alcanza con darles a todos el mismo peso?
+    en: In DrBoost, is it worth learning how much each weak model counts, or is giving them all the same weight enough?
+  evidence:
+  - paper_id: '2112.07771'
+    quote: using development data, however this did not significantly improve results over simply setting them all to 1
+  reviewed: false
+- id: q126
+  kind: comparison
+  split: test2
+  text:
+    es: Entre monoT5, RankLLaMA y TILDEv2, ¿cuál conviene para reordenar resultados si busco la mejor calidad y cuál si quiero la mayor velocidad?
+    en: Among monoT5, RankLLaMA and TILDEv2, which reranker should I pick for the best quality and which for the most speed?
+  evidence:
+  - paper_id: '2407.01219'
+    quote: RankLLaMA is suitable for achieving the best performance, while TILDEv2 is ideal for the quickest experience on a fixed collection
+  reviewed: false

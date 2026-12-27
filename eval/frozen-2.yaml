@@ -1,0 +1,20 @@
+# Written on 2026-12-26, before any test2 question was searched.
+# Question: should the re-ranker read 30 candidates (`hybrid_rerank_30`) instead of 20 (`hybrid_rerank`)?
+# Decided in advance:
+#   - One run, on the test2 questions the author approves. The measure is nDCG@10, question by
+#     question, both languages together, after completing labels with a blind review (`rag pool`).
+#   - It is an improvement only if the 95% interval of the difference stays above zero.
+#     Otherwise the result is published as inconclusive and the search keeps 20.
+# Command: rag evaluate --split test2 --final --frozen eval/frozen-2.yaml --baseline hybrid_rerank
+#          --variants hybrid_rerank hybrid_rerank_30
+retrieval:
+  chunks: 1915
+  chunks_sha256: b18745038df0276a85c1d4fe3fc8c8de432e023b70a4068ed285b8ff36c7953d
+  context: false
+  embedding_model: intfloat/multilingual-e5-small
+  embedding_revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+  reranking_model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+  reranking_revision: 1427fd652930e4ba29e8149678df786c240d8825
+  k1: 1.2
+  b: 0.75
+  rrf_k: 60

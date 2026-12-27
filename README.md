@@ -252,11 +252,12 @@ Run the tests with `uv run pytest` and `node --test "tests/site/*.test.mjs"`. Ad
 | `src/rag/metrics.py`, `evaluate.py` | Scores, intervals and the results table |
 | `src/rag/answer.py` | Answers from Claude and the citation check |
 | `src/rag/review.py` | Blind label review and rescoring |
-| `site/` | The live site: search engine, chart and data |
+| `site/` | The live site, in English and Spanish: search engine, chart and data |
 | `src/rag/site.py`, `scripts/build_browser_models.py` | What the site needs, made from the index and models |
 | `app/demo.py` | The local page for written answers |
 | `corpus/papers.yaml` | The papers, with authors and licenses |
-| `eval/questions.yaml` | The 60 questions and their evidence |
+| `eval/questions.yaml` | The questions and their evidence |
+| `eval/first-search.md` | Work in progress: options for a better first search |
 | `eval/runs/` | Every evaluation run, saved in full |
 | `docs/superpowers/` | Design and plan, in Spanish |
 

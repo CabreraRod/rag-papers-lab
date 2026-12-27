@@ -33,7 +33,7 @@ from rag.embeddings import Embedder
 from rag.engine import INDEX_HINT, Passage, open_engine, with_context
 from rag.evaluate import differences, evaluate, load_run, save_run, select_questions, to_markdown
 from rag.review import Verdict, pool, rescore, summary
-from rag.models import Chunk, Hit, Paper, Question
+from rag.models import Chunk, Hit, Paper, Question, Split
 from rag.questions import load_questions
 from rag.retrieval import RERANKED, Variant
 from rag.site import build_evaluation, write_site
@@ -120,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     again.add_argument("--papers", type=Path, default=PAPERS)
     again.add_argument("--cache", type=Path, default=HTML_CACHE)
     again.add_argument("--questions", type=Path, default=QUESTIONS)
+    again.add_argument("--baseline", choices=get_args(Variant), default="dense")
     again.add_argument("--out", type=Path, default=RUNS)
     again.set_defaults(run=_rescore)
 
@@ -128,10 +129,11 @@ def main(argv: list[str] | None = None) -> int:
     measure.add_argument("--cache", type=Path, default=HTML_CACHE)
     measure.add_argument("--questions", type=Path, default=QUESTIONS)
     measure.add_argument("--out", type=Path, default=RUNS)
-    measure.add_argument("--split", choices=("dev", "test"), default="dev")
+    measure.add_argument("--split", choices=("dev", "test", "dev2", "test2"), default="dev")
     measure.add_argument("--final", action="store_true", help="allow the reserved test questions")
     measure.add_argument("--variants", nargs="+", choices=get_args(Variant), default=get_args(Variant))
     measure.add_argument("--frozen", type=Path, default=FROZEN, help="settings the final run must use")
+    measure.add_argument("--baseline", choices=get_args(Variant), default="dense")
     measure.add_argument("--k1", type=float, default=1.2)
     measure.add_argument("--b", type=float, default=0.75)
     measure.add_argument("--rrf-k", type=int, default=60)
@@ -178,7 +180,7 @@ def _check_questions(args: argparse.Namespace) -> None:
     questions = _questions(args)
     splits = Counter(question.split for question in questions)
     pending = sum(not question.reviewed for question in questions)
-    counts = ", ".join(f"{split} {splits[split]}" for split in ("dev", "test", "unanswerable"))
+    counts = ", ".join(f"{split} {splits[split]}" for split in get_args(Split))
     print(f"{counts}, pending review {pending}")
 
 
@@ -410,7 +412,7 @@ def _rescore(args: argparse.Namespace) -> None:
     texts, _ = _texts_and_papers(args)
     run = rescore(load_run(args.run_file), _questions(args), texts)
     print(to_markdown(run))
-    print(f"\n{differences(run)}")
+    print(f"\n{differences(run, args.baseline)}")
     print(f"\nrescored {args.run_file.name}, saved to {save_run(run, args.out)}")
 
 
@@ -448,7 +450,7 @@ def _evaluate(args: argparse.Namespace) -> None:
             _require_frozen(config, args.frozen)
         run = evaluate(questions, retriever, retriever.texts, list(args.variants), config)
     print(to_markdown(run))
-    print(f"\n{differences(run)}")
+    print(f"\n{differences(run, args.baseline)}")
     print(f"\n{len(questions)} {args.split} questions, saved to {save_run(run, args.out)}")
 
 

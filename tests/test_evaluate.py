@@ -71,6 +71,8 @@ def test_test_split_requires_final_flag():
     questions = [question("q3", split="test")]
     with pytest.raises(ValueError, match="--final"):
         select_questions(questions, "test", final=False)
+    with pytest.raises(ValueError, match="reserved"):
+        select_questions([question("q4", split="test2")], "test2", final=False)
     assert [q.id for q in select_questions(questions, "test", final=True)] == ["q3"]
 
 

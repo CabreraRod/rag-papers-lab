@@ -47,7 +47,7 @@ class Searcher(Protocol):
 
 
 def select_questions(questions: list[Question], split: Split, final: bool) -> list[Question]:
-    if split == "test" and not final:
+    if split.startswith("test") and not final:
         raise ValueError("the test questions are reserved for the final result; add --final to use them")
     selected = [q for q in questions if q.split == split and q.reviewed and q.evidence]
     if not selected:
