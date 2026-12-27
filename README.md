@@ -193,6 +193,11 @@ flowchart TB
 - **Adding the paper title and section to each chunk did not help.** On the development
   questions, `dense_rerank` went from 0.76 to 0.70, a drop that could be chance, so the
   simpler index stayed.
+- **A gain in development did not hold up.** Letting the re-ranker read 30 candidates instead of
+  20 gained +0.04 nDCG@10 on development questions. On 40 new held-out questions it gained +0.02,
+  with an interval that touches zero (-0.0002 to +0.05), and took 26% to 42% longer. By the rule
+  written before the run that is inconclusive, so the search keeps 20.
+  [The full test](eval/first-search.md) lists every option tried.
 
 ## Known limits
 
@@ -257,7 +262,7 @@ Run the tests with `uv run pytest` and `node --test "tests/site/*.test.mjs"`. Ad
 | `app/demo.py` | The local page for written answers |
 | `corpus/papers.yaml` | The papers, with authors and licenses |
 | `eval/questions.yaml` | The questions and their evidence |
-| `eval/first-search.md` | Work in progress: options for a better first search |
+| `eval/first-search.md` | Test of a better first search, and its inconclusive result |
 | `eval/runs/` | Every evaluation run, saved in full |
 | `docs/superpowers/` | Design and plan, in Spanish |
 

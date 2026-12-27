@@ -1042,6 +1042,13 @@
   evidence:
   - paper_id: '2509.13930'
     quote: models frequently cite English documents even when they are irrelevant to the user query, suggesting that language itself exerts a stronger influence than document relevance
+    alternatives:
+    - paper_id: '2509.13930'
+      quote: this preference can outweigh relevance, with models often citing irrelevant English documents over relevant non-English ones
+    - paper_id: '2509.13930'
+      quote: we find that models sometimes trade-off document relevance for language preference, indicating that citation choices are not always driven by informativeness alone
+    - paper_id: '2509.13930'
+      quote: such systems exhibit systematic language-based citation preferences, particularly favoring English documents even when they are not the most relevant
   reviewed: true
 - id: q88
   kind: exact
@@ -1082,6 +1089,9 @@
   evidence:
   - paper_id: '2605.14488'
     quote: 'Grounded in Context: Measures that the generated answer is factually consistent with the source of truth, synonymous with faithfulness and adherence to the source of truth.'
+    alternatives:
+    - paper_id: '2605.14488'
+      quote: property for evaluating the faithfulness of a generated output to a source of truth is called Grounded in Context
   reviewed: true
 - id: q92
   kind: concept
@@ -1092,6 +1102,9 @@
   evidence:
   - paper_id: '2504.17137'
     quote: Indexing such large datasets incurs significant computational costs and introduces substantial delays.
+    alternatives:
+    - paper_id: '2504.17137'
+      quote: these datasets rely on entire Wikipedia dumps, which, while comprehensive, are impractically large for local retrieval pool construction
   reviewed: true
 - id: q93
   kind: concept
@@ -1102,6 +1115,9 @@
   evidence:
   - paper_id: '2503.16161'
     quote: By breaking the generated answers into smaller units, we can reduce the complexity of evaluating the truthfulness of each individual fact
+    alternatives:
+    - paper_id: '2409.13385'
+      quote: To ensure the groundedness of the application, the response can be broken down into individual claims and verified by searching for supporting evidence within the retrieved context
   reviewed: true
 - id: q94
   kind: concept
@@ -1112,6 +1128,11 @@
   evidence:
   - paper_id: '2608.01468'
     quote: Biomedical retrieval pipelines frequently produce noisy or weakly relevant snippets, especially for rare diseases, complex relationships, or multi-hop questions
+    alternatives:
+    - paper_id: '2608.01468'
+      quote: Difficult biomedical questions often contain specialized terminology, implicit entity relationships, or limited lexical overlap with relevant literature, making them challenging for standard retrieval pipelines.
+    - paper_id: '2608.01468'
+      quote: These weak-performing queries frequently involved rare biomedical terminology, limited lexical overlap with relevant PubMed articles, or complex multi-hop relationships between biomedical entities.
   reviewed: true
 - id: q95
   kind: concept
@@ -1152,6 +1173,9 @@
   evidence:
   - paper_id: '2605.24556'
     quote: 'We train monolingual Amharic retrievers across four paradigms: dense bi-encoders (Reimers and Gurevych, 2019), late-interaction retrievers (Khattab and Zaharia, 2020), learned sparse retrievers (Formal et al., 2021), and cross-encoder re-rankers'
+    alternatives:
+    - paper_id: '2605.24556'
+      quote: Dense bi-encoders and cross-encoders use early stopping on validation NDCG@10; late-interaction and learned sparse models are trained for a fixed number of epochs.
   reviewed: true
 - id: q99
   kind: concept
@@ -1182,6 +1206,11 @@
   evidence:
   - paper_id: '2602.16974'
     quote: post-embedding chunking (also called contextualized chunking) [5] embeds entire documents first using long-context embedding models (thus preserving global context within individual chunk representations) before pooling token embeddings to form a final embedding.
+    alternatives:
+    - paper_id: '2602.16974'
+      quote: Contextualized chunking (embedding the document before segmentation) preserves global context, thereby improving retrieval effectiveness
+    - paper_id: '2608.16586'
+      quote: leverages the long context of modern embedders to process the entire document, then split on the generated word embeddings before pooling
   reviewed: true
 - id: q102
   kind: concept
@@ -1212,6 +1241,15 @@
   evidence:
   - paper_id: '2610.40454'
     quote: 'one bf16 copy of the 9B backbone serves both roles: Glance reranks with the decision adapter on, then the same backbone answers greedily'
+    alternatives:
+    - paper_id: '2610.40454'
+      quote: re-prefill the selected passages with the adapter off \rightarrow answer
+    - paper_id: '2610.40454'
+      quote: The same resident backbone then generates the answer (Figure 1)
+    - paper_id: '2610.40454'
+      quote: Small decision adapters sharing one backbone, switched per request with outputs identical to each model loaded alone
+    - paper_id: '2610.40454'
+      quote: A single resident 9B backbone supports generation, general decisions and reranking, with approximately 0.1 GiB of additional memory per decision skill
   reviewed: true
 - id: q105
   kind: concept
@@ -1232,6 +1270,11 @@
   evidence:
   - paper_id: '2607.27523'
     quote: deterministically convert Markdown tables to JSON so that numeric values stay bound to their headers — producing measurable gains in retrieval quality without introducing LLM-induced hallucinations during preprocessing
+    alternatives:
+    - paper_id: '2607.27523'
+      quote: deterministic normalization, keyword augmentation, and Markdown-to-JSON table conversion lifted NDCG@20 by +5.9% over the no-preprocessing baseline, and did so without introducing LLM-induced hallucinations during preprocessing
+    - paper_id: '2607.27523'
+      quote: This process explicitly preserves the relationships between numerical values and their headers, thereby strengthening the semantic alignment between textual and numerical data during the embedding and retrieval stages.
   reviewed: true
 - id: q107
   kind: concept
@@ -1242,6 +1285,9 @@
   evidence:
   - paper_id: '2602.16974'
     quote: While highly efficient, it can arbitrarily split coherent sentences or concepts, potentially degrading embedding quality
+    alternatives:
+    - paper_id: '2608.16586'
+      quote: In its simplest form, chunking uses fixed-sized token windows to split text, optionally with overlap. As this can cause chunk boundaries to occur mid-sentence
   reviewed: true
 - id: q108
   kind: comparison
@@ -1272,6 +1318,15 @@
   evidence:
   - paper_id: '2605.07158'
     quote: Training-time proximity on a subset of citations does not, on its own, produce cosine neighborhoods that match a carefully constructed citation partition.
+    alternatives:
+    - paper_id: '2605.07158'
+      quote: SPECTER2, despite its citation-based contrastive training, is the weakest
+    - paper_id: '2605.07158'
+      quote: citation-based training (SPECTER2) is in fact the weakest of the four
+    - paper_id: '2605.07158'
+      quote: 'SPECTER2 shows the limit of a training-time fix: a direct-citation contrastive loss is a topic-level signal, since agenda-level citations are only a small slice of a paper’s reference list.'
+    - paper_id: '2605.07158'
+      quote: this training does not transfer to cosine neighborhoods that match a well-constructed citation partition
   reviewed: true
 - id: q111
   kind: concept
@@ -1282,6 +1337,11 @@
   evidence:
   - paper_id: '2605.08838'
     quote: When benchmarks can be solved from parametric memory, performance is dominated by the underlying model rather than the retriever, collapsing the observable differences between systems.
+    alternatives:
+    - paper_id: '2605.08838'
+      quote: evaluation results are dominated by the model’s internal knowledge rather than the quality of retrieval. As a result, current benchmarks cannot meaningfully distinguish RAG systems
+    - paper_id: '2605.08838'
+      quote: comprise many questions that can already be answered from an LLM’s parametric memory. This leads to unreliable evaluation
   reviewed: true
 - id: q112
   kind: concept
@@ -1292,6 +1352,9 @@
   evidence:
   - paper_id: '2605.14488'
     quote: Context relevance assessment measures the proportion of retrieved documents actually needed to answer the query, calculated through LLM-based sentence-level necessity analysis
+    alternatives:
+    - paper_id: '2607.18155'
+      quote: Context Precision measures the fraction of retrieved chunks judged to be relevant to answering the query
   reviewed: true
 - id: q113
   kind: concept
@@ -1302,6 +1365,15 @@
   evidence:
   - paper_id: '2610.15837'
     quote: The task is particularly challenging because social media claims are often short, noisy, paraphrased, and semantically incomplete.
+    alternatives:
+    - paper_id: '2610.15837'
+      quote: short or highly paraphrased social media claims often lacked sufficient contextual information for precise semantic matching
+    - paper_id: '2610.15837'
+      quote: these claims are often presented without direct references to the original scientific publications, making verification difficult
+    - paper_id: '2610.15837'
+      quote: is a challenging multilingual retrieval problem involving semantic matching, paraphrasing, noisy social media text, and cross-domain language variation
+    - paper_id: '2610.15837'
+      quote: scientific source retrieval remains challenging due to domain mismatch between social media claims and formal scientific abstracts
   reviewed: true
 - id: q114
   kind: comparison
@@ -1332,6 +1404,9 @@
   evidence:
   - paper_id: '2503.16161'
     quote: The third one is the parser P, which extracts the classified statements to calculate the final score
+    alternatives:
+    - paper_id: '2503.16161'
+      quote: The final score can be calculated as either the recall or the f1 score of the classified statements
   reviewed: true
 - id: q117
   kind: exact
@@ -1342,6 +1417,9 @@
   evidence:
   - paper_id: '2505.19284'
     quote: between 28% to 75% of GPT4o-mini responses have missing candidate ids
+    alternatives:
+    - paper_id: '2505.19284'
+      quote: RankGPT * / 63.4 / 8.3 / 0.1 / 28.2; RankGPTAPEER * / 22.8 / 0.4 / 1.1 / 75.7; LRL * / 59.0 / 12.1 / 0.1 / 28.8
   reviewed: true
 - id: q118
   kind: concept

@@ -4,11 +4,10 @@ Read the [README](README.md) first. This page holds what the code cannot tell yo
 
 ## Rules that protect the results
 
-- **The 30 test questions are spent.** They were searched once with frozen settings, and their
-  failures have since been studied. Never tune on them. A new claim of improvement needs new
+- **The 30 `test` and 40 `test2` questions are spent.** Each set was searched once with frozen
+  settings, and its failures have since been studied. Never tune on them. A new claim of improvement needs new
   held-out questions, written from the papers and never from search results.
-- **Tune on `dev` and `dev2` only.** `test2` is held out for one run, under the rules in
-  `eval/frozen-2.yaml`, once the author has reviewed it.
+- **Tune on `dev` and `dev2` only.** The author has not reviewed `dev2`.
 - **Never edit files in `eval/runs/`.** A correction is a new run or a rescored copy.
 - **Claude calls cost money.** `rag ask` and `rag answer-all` need `--yes`, after the author agrees.
   Tests never call the API.
@@ -42,6 +41,8 @@ someone reads, pale is what nobody reads. Magenta marks only the right passage a
 
 ## Decisions
 
+- **The re-ranker reads 20 candidates.** 30 was tested on new questions and was inconclusive
+  (`eval/first-search.md`).
 - **No server.** 1,915 passages fit in 2.2 MB, and both models fit in 77 MB once trimmed to the word
   pieces Spanish and English use. The site costs nothing to run and questions stay on the device.
 - **No build step or framework** in `site/`: plain modules, so the tests import what the page runs.
